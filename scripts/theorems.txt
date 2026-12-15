@@ -1,0 +1,16 @@
+Slop.Sun.conjecture_4_3_ii
+Slop.Sun.lower_bound
+Slop.Sun.sharp
+Slop.Sun.threshold
+Slop.Reciprocal.simultaneous
+Slop.Reciprocal.shifts
+Slop.Reciprocal.sharp
+Slop.Reciprocal.signed_lifts
+Slop.RationalLifts.works_iff
+Slop.RationalLifts.exact_count
+Slop.RationalLifts.simultaneous
+Slop.RationalLifts.no_lifts
+Slop.RationalLifts.slope_zero_iff
+Slop.RationalLifts.regular
+Slop.RationalLifts.singular
+Slop.RationalLifts.family_iff

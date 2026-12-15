@@ -1,0 +1,784 @@
+% Compile twice with pdfLaTeX. The references are included below.
+% This paper has no EPS graphics and requires no external conversion.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,oneside,reqno]{amsart}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[a4paper,textwidth=157mm,textheight=238mm,headheight=15pt,headsep=7mm,centering]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{xcolor}
+\definecolor{linkink}{RGB}{22,61,92}
+\usepackage[colorlinks,linkcolor=linkink,citecolor=linkink,urlcolor=linkink,bookmarksnumbered]{hyperref}
+\hypersetup{pdfauthor={cafeai},pdftitle={Fibonacci nonresidues and a Brownian limit for Lucas sequences},pdfsubject={Exceptional sets and Legendre symbols along Lucas sequences}}
+\setlength{\emergencystretch}{1.8em}
+\setcounter{tocdepth}{1}
+\raggedbottom
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\overline{\mathbb Q}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\rad}{\operatorname{rad}}
+\title[Fibonacci nonresidues and a Brownian limit]{Fibonacci nonresidues and a Brownian limit for Lucas sequences}
+\author[cafeai]{\NoCaseChange{cafeai}}
+\date{December 15, 2026}
+% Move the fixed writing date from the AMS footnote to the byline.
+\makeatletter
+\let\paperdate\@date
+\let\@date\@empty
+\dedicatory{\normalfont\small\paperdate}
+\makeatother
+\thanks{AI-assisted research draft for review. The proofs are presented for mathematical review. No formal verification is claimed.}
+\subjclass[2020]{Primary 11A15, 11B39. Secondary 11M06, 60F17}
+\keywords{Fibonacci number, quadratic nonresidue, Lucas sequence, square class, invariance principle}
+
+\begin{document}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Fp}{\mathbb F_2}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\e}{\mathrm e}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\abch}{\mathsf{ABC}}
+\newcommand{\grh}{\mathsf{GRH}}
+\newcommand{\good}{\mathcal G}
+\newcommand{\bad}{\mathcal B}
+\newcommand{\dd}{\,\mathrm d}
+
+\begin{abstract}
+We study the least Fibonacci quadratic nonresidue modulo a prime and
+the partial sums of Legendre symbols along Lucas sequences.
+Unconditionally, at most
+$X\exp(-\kappa\sqrt{\log X/\log\log X})$ integers up to $X$
+lack a Fibonacci nonsquare below half their value, for every fixed
+$\kappa<2\log 2/\sqrt{\log((1+\sqrt5)/2)}$.
+We give a prime-counting formula under the Dirichlet generalized Riemann
+hypothesis. With rational $abc$ as an additional input it yields the
+exponent predicted by Sun's heuristic up to a square-root barrier.
+Under these same two hypotheses we prove a functional central limit
+theorem for Legendre symbols along any fixed nondegenerate Lucas sequence
+of the first kind with coprime parameters. The path length may grow as
+$X^{o(1)}$ for primes sampled in $(X,2X]$. The proof separates exceptional
+indices into families with independent square classes and summable
+maximal-moment bounds.
+\end{abstract}
+\maketitle
+
+\section{Questions and results}
+
+Let $F_0=0$, $F_1=F_2=1$, $F_{n+2}=F_{n+1}+F_n$, and set
+\[
+ \alpha=\frac{1+\sqrt5}{2},\qquad c_0=\frac{\log\alpha}{\log 2}.
+\]
+All logarithms are natural. Products over $q$ below use prime $q$. Sun \cite[Conjecture 2.1(i),(ii)]{Sun}
+asks whether every integer $n>4$ admits a Fibonacci number $F_j<n/2$
+with no square root modulo $n$. For odd primes $p$ he also asks whether
+the least Fibonacci quadratic nonresidue is $O_c(p^c)$ for every $c>c_0$.
+Write
+\[
+ f(p)=\min\{F_j:\leg{F_j}{p}=-1\},
+ \qquad E_c(X)=\#\{p\le X:p\text{ odd prime},\ f(p)>p^c\},
+\]
+where the minimum of the empty set is $+\infty$. Let $B(X)$ count the
+integers $4<n\le X$ for which the first question fails.
+None of the estimates below rules out all exceptions.
+
+\begin{theorem}\label{thm:uncond}
+For each fixed $c>0$ and $0<\kappa<2\log 2/\sqrt{\log\alpha}$,
+\[
+ B(X)+E_c(X)
+ \ll_{c,\kappa} X\exp\left(-\kappa\sqrt{\frac{\log X}{\log\log X}}\right).
+\]
+\end{theorem}
+
+Theorem~\ref{thm:uncond} uses the prime number theorem, quadratic
+reciprocity and the classical classification of square Fibonacci
+numbers. The remaining results specify their arithmetic inputs as
+follows.
+\begin{itemize}
+\item[$\grh$] All nontrivial zeros of primitive Dirichlet $L$-functions,
+including the conductor-one case, have real part $1/2$.
+\item[$\abch$] For every $\eps>0$, coprime positive integers $a+b=d$
+satisfy $d\ll_\eps\rad(abd)^{1+\eps}$, where $\rad$ denotes the product
+of the distinct prime divisors.
+\end{itemize}
+These are the formulations over $\Q$ used in this paper. We cite
+the mathematical and Lean releases \cite{Release} separately from
+the deductions here.
+
+Put $N(y)=\max\{j:F_j\le y\}$ for $y\ge1$, and let $r(n)$ be the
+dimension of the span of $F_1,\ldots,F_n$ in
+$\Q^\times/(\Q^\times)^2$ over $\Fp$.
+\begin{theorem}\label{thm:counts}
+Assume $\grh$. For fixed $0<c<1$,
+\begin{equation}\label{eq:integral}
+ E_c(X)=\int_2^X 2^{-r(N(t^c))}\frac{\dd t}{\log t}
+       +O_c(\sqrt X\log^2 X).
+\end{equation}
+A sign pattern of length $n$ is called compatible if its sign product
+is positive on each subset whose Fibonacci product is square.
+For every sufficiently large $n$, every compatible pattern occurs as
+the first $n$ Legendre signs at some prime in
+$(T,2T]$, where $T=C_*4^{r(n)}n^4$ for an absolute constant $C_*$.
+In particular infinitely many primes with $f(p)<\infty$ satisfy
+\[
+ f(p)\gg \frac{p^{c_0/2}}{(\log p)^{2c_0}}.
+\]
+If also $\abch$ holds, then
+\begin{align*}
+ E_c(X)&=X^{1-c/c_0+o(1)} &&(0<c<c_0/2),\\
+ E_{c_0/2}(X)&\le X^{1/2+o(1)},\\
+ E_c(X)&\ll_c \sqrt X\log X &&(c>c_0/2),\\
+ B(X)&\ll \sqrt X\exp\bigl(C(\log X)^{2/3}\bigr)
+\end{align*}
+for an absolute constant $C$. For $0<c<c_0/2$ the integral in
+\eqref{eq:integral} gives an asymptotic equivalent.
+\end{theorem}
+
+Sun predicts the probability $p^{-c/c_0}$ from independent signs.
+The exact local probability is $2^{-r(N(p^c))}$. For instance,
+$F_3F_6=16$ and $F_{12}=144$ prohibit literal independence.
+Under $\abch$, the estimate $r(n)=n-o(n)$ follows from Riasat's
+theorem on simple primitive divisors \cite{Riasat}. The square-root
+scale of the analytic error in \eqref{eq:integral} intervenes at
+$c_0/2$, before Sun's proposed universal cutoff.
+
+For the distributional statement, fix coprime integers $u,v$ with
+$v\ne0$ such that the ratio of the roots of $T^2-uT+v$ is not a root
+of unity. The associated nondegenerate Lucas sequence of the first
+kind is
+\[
+ U_0=0,\quad U_1=1,\quad U_{j+2}=uU_{j+1}-vU_j.
+\]
+In particular $(u,v)=(1,-1)$ gives $F_j$. Let $p$ be uniform on the
+primes in $(X,2X]$. For a positive integer $N$ let $S_{X,N}$ be the
+continuous polygonal path joining the points
+\[
+ \left(\frac mN,\frac1{\sqrt N}\sum_{j\le m}\leg{U_j}{p}\right),
+ \qquad 0\le m\le N,
+\]
+where sums start at $j=1$.
+
+\begin{theorem}\label{thm:path}
+Assume $\abch$ and $\grh$. If $N=N(X)\to\infty$ and
+$\log N=o(\log X)$, then $S_{X,N}$ converges in distribution in
+$C[0,1]$ with the uniform norm to standard Brownian motion $W$.
+For every fixed $a>0$,
+\[
+ \lim_{X\to\infty}\E\|S_{X,N}\|_\infty^a=\E\|W\|_\infty^a .
+\]
+In particular, if $D_N(p)=\#\{1\le j\le N:\leg{U_j}{p}=-1\}$, then
+$(2D_N(p)-N)/\sqrt N$ converges in distribution to a standard normal
+random variable.
+\end{theorem}
+
+For the ordinary path indexed by all integers through the modulus,
+Hussain and Lamzouri \cite{HL} obtain a random Fourier-series limit.
+Here the path follows exponentially growing recurrence terms and the
+number of steps is subpolynomial in the modulus. A density-one set
+of independent square classes by itself is insufficient for
+Theorem~\ref{thm:path}. The discarded $o(N)$ signs could have a sum
+much larger than $\sqrt N$. Section~\ref{sec:layers} gives the extra
+arithmetic control needed for the whole path.
+
+\section{An unconditional bound}
+
+\subsection{A sparse independent set} We first consider the primes in $(\sqrt X,X]$. Fix
+$0<\lambda<1/\sqrt{\log\alpha}$ and let
+\[
+ L=\lambda\sqrt{\log X\log\log X},\qquad
+ Q=8\prod_{3\le q\le L,\ q\ {\rm prime}} F_q .
+\]
+The strong divisibility identity
+$\gcd(F_i,F_j)=F_{\gcd(i,j)}$ follows by applying the Euclidean
+algorithm to the Fibonacci addition law and using coprimality of
+consecutive terms. Indeed $F_{i+j}=F_{i+1}F_j+F_iF_{j-1}$ for
+$j\ge1$, and consecutive terms are coprime by the recurrence. Thus
+these $F_q$ are pairwise coprime.
+Cohn's theorem \cite{Cohn} says that the only square values among
+the positive-index Fibonacci numbers are $1$ and $144$, attained
+only at indices $1,2,12$. Consequently the selected terms have
+independent square classes. In particular each nonempty subproduct
+has a prime factor to odd order.
+
+Here is the character calculation used throughout. Let
+$a_1,\ldots,a_n$ be nonzero integers, let $8\prod_j|a_j|$ divide
+$Q$, and write $V$ for the vector space over $\Fp$ spanned by the
+classes $[a_j]\in\Q^\times/(\Q^\times)^2$. For $b\in V$ take the
+unique signed squarefree representative $d$. If $d\ne1$, quadratic
+reciprocity identifies $(d/p)$ on odd primes outside $Q$ with the
+primitive quadratic character of fundamental discriminant
+$D=d$ for $d\equiv1\pmod4$ and $D=4d$ otherwise. Its conductor $|D|$
+divides $Q$. The induced character $\chi_b$ on $(\Z/Q\Z)^\times$
+is nontrivial because the reduction to units modulo $|D|$ is
+surjective. Equivalently the characters on odd primes are products
+of the sign characters at $-1$, $2$ and at the odd primes dividing
+$d$, with the reciprocity correction at $-1$. These formulas on
+odd units, with Jacobi symbols in the denominator, give
+$\chi_{b+b'}=\chi_b\chi_{b'}$. For $d=1$ take the principal character.
+
+A compatible assignment of signs to the $a_j$ extends uniquely to
+a homomorphism $\tau:V\to\{\pm1\}$ since it takes value one on
+every relation. On units $x$ the indicator of this pattern is
+\begin{equation}\label{eq:characters}
+ {\bf1}_{\chi_{[a_j]}(x)=\tau([a_j])\ \forall j}
+    =2^{-\dim V}\sum_{b\in V}\tau(b)\chi_b(x).
+\end{equation}
+Indeed a nontrivial sign character of $V$ sums to zero by pairing
+terms using a fixed argument on which the value is $-1$.
+Thus the indicator has mean $2^{-\dim V}$ and its absolute
+coefficient sum is one, regardless of the dimension. We extend
+this indicator by zero off the units.
+
+Since $\log F_j=j\log\alpha+O(1)$, partial summation and the prime
+number theorem give
+\[
+ \log Q\sim(\log\alpha)\frac{L^2}{2\log L}
+       \sim\lambda^2(\log\alpha)\log X,\qquad
+ \pi(L)\sim 2\lambda\sqrt{\frac{\log X}{\log\log X}}.
+\]
+In particular $Q<X$ eventually. Each selected $F_q$ is $X^{o(1)}$,
+hence smaller than both $p$ and $p^c$ for all such primes.
+Counting acceptable unit classes in complete periods and at most one
+additional period yields
+\[
+ E_c(X)\le \sqrt X+(X/Q+1)\varphi(Q)2^{1-\pi(L)}.
+\]
+Taking $2\lambda\log 2>\kappa$ proves the asserted prime bound.
+
+\begin{proof}[Passage to the integers]
+Let $\mathcal P$ consist of $2,3$ and the odd primes with
+$f(p)>\sqrt p$. Every multiple $n$ of a prime outside $\mathcal P$
+has a Fibonacci nonsquare below $n/2$, since
+$f(p)\le\sqrt p<p/2$ and reduction of a square modulo $n$ would be
+a square modulo $p$.
+Put $g(t)=\sqrt{t/\log(\e+t)}$ for $t\ge0$.
+It is increasing and subadditive, since $g(t)/t$ is decreasing.
+Choose $\kappa<\kappa'<\kappa''<2\log2/\sqrt{\log\alpha}$.
+The prime bound with $\kappa''$, summed on intervals
+$(\e^k,\e^{k+1}]$, yields
+\[
+ \sum_{p\in\mathcal P}\frac{\exp(\kappa'g(\log p))}{p}<\infty.
+\]
+Indeed the resulting tail is bounded by a convergent sum of terms
+$\exp(-c\sqrt{k/\log k})$ for some $c>0$.
+Subadditivity and the geometric series for sufficiently large
+primes now give
+\[
+ \sum_{n:\,p\mid n\Rightarrow p\in\mathcal P}
+ \frac{\exp(\kappa'g(\log n))}{n}
+ \le \prod_{p\in\mathcal P}
+ \left(1+\sum_{j\ge1}\frac{\exp(\kappa'g(j\log p))}{p^j}\right)<\infty .
+\]
+The finitely many small local series converge because $g(t)=o(t)$.
+Since $t-\kappa'g(t)$ is eventually increasing, the count up to $X$
+is $O(X\exp(-\kappa'g(\log X)))$, as required.
+\end{proof}
+
+\section{Prime sums with growing conductors}\label{sec:prime}
+
+We record uniform estimates, since the moduli in the application
+can greatly exceed the length of the prime interval.
+All Dirichlet characters are extended by zero on nonunits. Put
+$\delta_\chi=1$ for principal characters and $0$ otherwise.
+
+\begin{lemma}\label{lem:prime}
+Assume $\grh$. For $T\ge 16$, $\chi$ modulo $Q$, and
+$T\le A\le B\le 2T$,
+\begin{equation}\label{eq:sharp}
+ \sum_{A<p\le B}\chi(p)=\delta_\chi\int_A^B\frac{\dd t}{\log t}
+                 + O\bigl(\sqrt T\log(2QT)\bigr).
+\end{equation}
+If $w$ is a fixed smooth function supported in $[1/2,3]$, then
+\begin{equation}\label{eq:smooth}
+ \sum_p \chi(p)w(p/T)=\delta_\chi\int_0^\infty
+ \frac{w(t/T)}{\log t}\dd t
+ +O_w\left(\sqrt T\left(1+\frac{\log(2Q)}{\log T}\right)\right).
+\end{equation}
+The integrand is taken to vanish outside the support of the weight.
+\end{lemma}
+
+\begin{proof}
+We give the contour details for uniformity. First take a primitive
+character of conductor $q$. Write $s=\sigma+\ii t$, and set
+$H(s)=L(s,\chi)$ for a nonprincipal character and
+$H(s)=(s-1)\zeta(s)$ for $q=1$.
+On the disk of radius $31/16$ about $s_0=2+\ii t_0$,
+\[
+ |H(s)|\ll q(2+|t_0|)^2,\qquad |H(s_0)|\gg1.
+\]
+For the first bound use partial summation with character sums bounded by
+$q$, or the continued formula
+$\zeta(s)=s/(s-1)-s\int_1^\infty\{u\}u^{-s-1}\dd u$
+for $\sigma>0$. The second follows from the Euler product.
+Write $L_0=\log(2q(2+|t_0|))$. Jensen's formula gives $O(L_0)$
+zeros in the concentric disk of radius $15/8$, counted with
+multiplicity. These include all nontrivial zeros with
+$|\operatorname{Im}\rho-t_0|\le1$ by $\grh$.
+
+Divide $H$ by the product of $s-\rho$ over these disk zeros.
+The quotient is bounded by $\exp(O(L_0))$ on the outer circle
+and hence inside, since each removed factor has modulus at least
+$1/16$ on that circle. Its modulus at the centre is at least
+$\exp(-O(L_0))$. On the open disk of radius $15/8$ it has an
+analytic logarithm, taken with bounded imaginary part at the centre.
+The Borel--Carathéodory theorem and Cauchy's
+estimate for the derivative give
+\[
+ \frac{H'}{H}(s)=\sum_{|\rho-s_0|\le15/8}\frac1{s-\rho}
+                    +O(L_0)\qquad (|s-s_0|\le7/4)
+\]
+away from zeros. Hence the logarithmic derivative of the original
+$L$-function is $O(\log(2q(2+|t|)))$ on $\sigma=1/4$.
+On suitable horizontal segments across $1/4\le\sigma\le 2$ at heights
+tending to $\pm\infty$ it is $O(\log^2(2q(2+|t|)))$.
+Indeed in each unit interval sufficiently far from zero one can
+avoid the ordinates in that interval and its two neighbours by a
+distance $\gg 1/\log(2q(2+|t|))$. The removed pole at one gives only
+the additional term $-1/(s-1)$ in the principal case.
+
+For a twice continuously differentiable function $g$ supported in
+$[1/2,3]$ write $\widehat g(s)=\int_0^\infty g(y)y^{s-1}\dd y$.
+Mellin inversion and the shift from $\sigma=2$ to $\sigma=1/4$
+give, with $\Lambda$ the von Mangoldt function,
+\begin{align}
+ \sum_n\Lambda(n)\chi(n)g(n/T)
+ & =\delta_\chi T\widehat g(1)-\sum_\rho T^\rho\widehat g(\rho)
+ \label{eq:explicit}\\
+ &\quad+O\left(T^{1/4}
+    \int_{\R}|\widehat g(1/4+\ii t)|\log(2q(2+|t|))\dd t\right).
+ \notag
+\end{align}
+Here $\rho$ runs over nontrivial zeros. Two integrations by parts
+ensure absolute convergence and make the horizontal contributions
+vanish. For $g(y)=w(y)/\log(Ty)$ the transform is
+$O_w((1+|t|)^{-2}/\log T)$ on the strip. The local zero count and
+$\grh$ bound the zero term by $O_w(\sqrt T\log(2q)/\log T)$.
+
+For the interval take $h=T^{-1/2}$ and smooth its scaled indicator
+on $[A/T,B/T]$ by convolution with a nonnegative smooth unit-mass
+bump supported in $[-h,h]$, obtained by rescaling a fixed bump.
+Divide by $\log(Ty)$ to give $g$. Before this division, the first
+and second derivatives have $L^1$ norms $O(1)$ and $O(h^{-1})$
+respectively, by writing the first derivative as a difference of two
+translates. Consequently
+\[
+ |\widehat g(\sigma+\ii t)|\ll
+ \frac1{\log T}\min\{(1+|t|)^{-1},h^{-1}(1+|t|)^{-2}\}.
+\]
+Summing by unit intervals up to $h^{-1}$ and then beyond gives
+$\sum_\rho|\widehat g(\rho)|\ll\log(2qT)$.
+The integral in \eqref{eq:explicit} has the same bound.
+Undoing the smoothing at the two endpoints costs $O(\sqrt T)$,
+using the trivial bound one for the normalized prime weights.
+The corresponding main-term change is also $O(\sqrt T)$.
+
+In both cases removing proper prime powers costs $O_w(\sqrt T)$
+with an absolute constant for the interval. For each prime
+$p\le\sqrt{3T}$ the sum of $\log p$ over its powers up to $3T$ is
+at most $\log(3T)$, and $|g|\ll 1/\log T$.
+Finally passage to a character induced modulo $Q$ only excludes
+primes dividing $Q$, at cost $O_w(\log(2Q)/\log T)$ on these supports.
+This proves both estimates.
+\end{proof}
+
+\section{A rank-sensitive count}
+
+\begin{proof}[Proof of Theorem~\ref{thm:counts}]
+Let $Q_n=8\prod_{j\le n}F_j$, so $\log Q_n\ll n^2+1$.
+On a dyadic interval $(T,2T]$, the value $n=N(p^c)$ is constant
+on each of $O_c(1)$ subintervals by Binet's formula. For fixed
+$0<c<1$ and large $T$, the tested numbers are smaller than every
+prime in the interval. Thus the indicator of $f(p)>p^c$ is the
+average of $2^{r(n)}$ characters modulo $Q_n$, precisely one of which
+is principal. Apply \eqref{eq:sharp} to each character. The absolute coefficient sum in \eqref{eq:characters} is one, so the error on each subinterval is
+$O_c(\sqrt T\log^2 T)$, independent of the number of characters.
+Endpoint conventions at the jumps affect $O_c(1)$ primes.
+Summing over dyadic intervals proves \eqref{eq:integral}.
+
+For a compatible pattern, each sign is prescribed by a linear
+functional on the square-class span, in multiplicative notation.
+The indicator on units is now a signed average of the same
+$2^{r(n)}$ characters. Each coefficient has magnitude $2^{-r(n)}$,
+and the principal coefficient is positive. Take
+$T=C_*4^{r(n)}n^4$ and a fixed smooth nonnegative $w$ of positive
+integral supported inside $(1,2)$. By \eqref{eq:smooth} the weighted
+number of matching primes outside $Q_n$ has main term of size
+\[
+ 2^{-r(n)}T/\log T
+    = \sqrt{C_*}\,n^2\sqrt T/\log T
+\]
+up to a constant depending only on $w$. The error is $O_w(n^2\sqrt T/\log T)$
+since $\log Q_n\ll n^2$ and $\log T\le n^2$ eventually for fixed
+$C_*$. The implied constants are independent of the pattern and
+$C_*$. Choose $C_*$ large. This is the familiar square-of-log-discriminant
+scale for prescribing signs in a multiquadratic extension, obtained
+here directly for a dyadic prime interval. Compare the GRH bounds
+for least primes of prescribed splitting type in \cite{BS}.
+
+By the prime-index argument of Section 2, the rank is unbounded.
+Whenever $r(n)>r(n-1)$ the pattern positive up to $n-1$ and negative
+at $n$ is compatible. It gives $f(p)=F_n$.
+Since $p\le 2C_*4^n n^4$, monotonicity of
+$x^{c_0/2}/(\log x)^{2c_0}$ for large $x$ bounds this expression at
+$p$ by $O(\alpha^n)=O(F_n)$. These primes are unbounded as $n$
+increases along the rank jumps.
+
+Under $\abch$, Riasat \cite[Theorem 1.1(3)]{Riasat} gives a
+density-one set of $j$ for which some prime divides $F_j$ once
+and no earlier term. These $F_j$ have independent square classes,
+by considering the largest index in a nonempty subproduct.
+Consequently $r(n)=n-o(n)$. Since
+\[
+ N(t^c)=c\log t/\log\alpha+O(1),\qquad
+ 2^{-r(N(t^c))}=t^{-c/c_0+o(1)},
+\]
+the integral in \eqref{eq:integral} has size
+$X^{1-c/c_0+o(1)}$ for $c\le c_0/2$, by upper integration and
+restriction to $[X/2,X]$ for the lower bound. This gives the first
+two prime estimates and the asymptotic equivalent below $c_0/2$.
+
+For $c>c_0/2$ choose $c_0/2<c'<\min(c,1)$. On $(T,2T]$
+bound the exceptions above by the all-positive test through
+$N(T^{c'})$ and a smooth nonnegative weight at least one on $[1,2]$
+with support in $[1/2,3]$. Every tested number is eventually
+smaller than $T/2$. Now \eqref{eq:smooth} gives
+$O_c(\sqrt T\log T)$ since the main term is
+$T^{1-c'/c_0+o(1)}$. Summing proves the claimed bound for $E_c(X)$.
+
+Finally the set $\mathcal P$ in Section 2 has counting function
+$O(\sqrt X\log X)$ by the estimate at $c=1/2$.
+For $s=1/2+\delta$, $0<\delta<1/4$, partial summation gives
+$\sum_{p\in\mathcal P}p^{-s}\ll\delta^{-2}$. Hence
+\[
+ B(X)\le X^s\prod_{p\in\mathcal P}(1-p^{-s})^{-1}
+       \le \sqrt X\exp(\delta\log X+O(\delta^{-2})).
+\]
+Take $\delta=(\log X)^{-1/3}$ for sufficiently large $X$.
+\end{proof}
+
+\subsection{Prime indices and a Mersenne question}
+
+Sun also asks whether for every prime $p>3$ some $2^q-1$ with
+$q$ prime is a quadratic nonresidue modulo $p$ \cite{MO}.
+Here is a quantitative exceptional-set result for that question.
+It does not require $\abch$. Only prime
+indices of the Lucas sequence $2^j-1$ enter this question.
+
+\begin{corollary}\label{cor:primeindices}
+Let $a_j$ list either the Fibonacci numbers $F_q$ at successive
+odd prime indices, or the numbers $2^q-1$ at all successive prime indices.
+Write $A_m(T)$ for the number of primes $p\in(T,2T]$ such that
+$\leg{a_j}{p}\ne -1$ for every $j\le m$. Under $\grh$, uniformly in
+$T\ge16$ and $m\ge1$,
+\begin{equation}\label{eq:primeindex}
+ A_m(T)=2^{-m}\int_T^{2T}\frac{\dd t}{\log t}
+ +O\left(\sqrt T\left(\log T+m^2\log(2m)\right)\right).
+\end{equation}
+For a test through prime indices $q\le c\log T\log\log T$ with fixed
+$0<c<1/(2\log 2)$, the main term is an asymptotic equivalent.
+For $c>1/(2\log 2)$ the number of exceptions is
+$O_c(\sqrt T\log T\log\log T)$.
+\end{corollary}
+
+\begin{proof}
+The Fibonacci assertion on independence was proved in Section 2.
+For Mersenne numbers use
+$\gcd(2^q-1,2^r-1)=2^{\gcd(q,r)}-1$ and
+$2^q-1\equiv3\bmod4$ for $q\ge2$.
+In either case the first $m$ terms have independent square classes and
+the modulus $Q=8\prod_{j\le m}a_j$ satisfies
+$\log Q\ll m^2\log(2m)$ by the prime number theorem.
+The character average on units and \eqref{eq:sharp} give
+\eqref{eq:primeindex}, since at most $\log Q/\log T$ primes in this
+interval divide $Q$. For the specified cutoff $m\sim c\log T$.
+Below the stated boundary the error is smaller than the main term.
+Above it, use \eqref{eq:smooth} with a smooth majorant of the dyadic
+interval as in the proof of Theorem~\ref{thm:counts}, retaining the
+same correction for primes dividing $Q$.
+\end{proof}
+
+Unconditionally, for fixed $0<\kappa<2\sqrt{\log 2}$ the number
+of primes $p\le X$ with no prime $q<p/2$ giving a Mersenne
+quadratic nonresidue is
+\[
+ O_\kappa\bigl(X\exp(-\kappa\sqrt{\log X/\log\log X})\bigr).
+\] Indeed, repeat Section 2 with $2^q-1$ in place of $F_q$,
+$\log 2$ in place of $\log\alpha$, and note that the selected
+prime indices are below $p/2$ throughout $(\sqrt X,X]$.
+This tests quadratic character alone and gives no primitivity assertion.
+
+\section{A decomposition of dependent indices}\label{sec:layers}
+
+We now allow general $U_n$ as in Theorem~\ref{thm:path}, including
+negative terms. All $U_n$ for $n\ge1$ are nonzero.
+A prime $\ell$ is \emph{simple primitive} at $d$ if
+$v_\ell(U_d)=1$ and it divides no earlier positive-index term.
+Let $\good$ be the set of indices with such a prime outside
+the divisors of $2v(u^2-4v)$ and let $\bad$ be its complement.
+By Riasat \cite[Theorem 1.1 and Lemma 3.3]{Riasat}, under $\abch$,
+\begin{equation}\label{eq:good}
+ |\bad\cap[1,N]|=o(N),\qquad
+ d\ge d_0,\quad \varphi(d)/d\ge1/2\quad\Longrightarrow\quad d\in\good
+\end{equation}
+for a sequence-dependent constant $d_0$.
+Indeed, let $P_d$ be the product of $\ell^{v_\ell(U_d)}$ over primes
+$\ell$ whose first occurrence is at $d$, and let $A$ be the maximum
+modulus of the two characteristic roots. Lemma 3.3 of \cite{Riasat} gives
+$\log P_d\sim\varphi(d)\log A$ with $A>1$, including complex
+conjugate roots. In particular $P_d\to\infty$ on the indicated
+indices. Part (1) of the cited theorem, with both parameters
+$1/2$, bounds the simple part below by a fixed positive multiple of
+$\sqrt{P_d}$. Part (3) gives density one.
+Each of the finitely many excluded primes can have at most one
+first occurrence. The classes indexed by $\good$ are independent over
+$\Fp$ by the largest-index argument.
+
+\begin{lemma}\label{lem:partition}
+Assume \eqref{eq:good}. The indices in $\bad\cap[1,N]$ can be
+partitioned into sets $I$ of independent square classes $[U_n]$
+and an exceptional set of cardinality $o(\sqrt N)$ such that
+\[
+                     \sum_I\sqrt{|I|}=o(\sqrt N).
+\]
+Independence is asserted within each $I$.
+\end{lemma}
+
+\begin{proof}
+Discard $n<d_0$. For any remaining $n\in\bad$, the full product
+$\prod_{q\mid n}(1-1/q)^{-1}$ is greater than two, where $q$ runs
+over primes. In increasing order remove prime factors, with their
+entire powers, until the product for the remaining integer is at
+most two. Write $n=sd$, with $s$ the removed part. Since the
+initial product exceeds two, at least one factor is removed and
+$s>1$. Let $P$ be the largest prime dividing $s$. If $n$ is even,
+the power of two is removed first, so $d$ is always odd.
+The product just before removing the power of $P$ exceeds two, giving
+\begin{equation}\label{eq:cut}
+ (s,d)=1,\quad q\mid d\ \Longrightarrow\ q>P,\qquad
+ 2(1-1/P)< d/\varphi(d)\le2 .
+\end{equation}
+Since $2(1-1/P)\ge1$, we have $d>1$ and thus $d>P$. Discard also the indices with
+$d<d_0$. These are supported on a fixed finite set of primes and
+number $O((1+\log N)^{d_0})=o(\sqrt N)$.
+Group the remaining indices by the exact integer $s$ and call
+the resulting sets $I_s(N)$.
+
+For $n=sd$ in one group, \eqref{eq:good} gives a simple primitive
+prime $\ell$ at $d$ outside the excluded divisors.
+The first occurrence $d$ divides $\ell-1$ or $\ell+1$, and
+$\ell\mid U_j$ exactly when $d\mid j$. To see this, take the
+distinct nonzero roots of the characteristic polynomial in
+$\mathbb F_{\ell^2}$ and use the order of their quotient. Frobenius
+fixes or interchanges the roots. Since $d$ is odd and $\ell$ is
+odd, $d\le(\ell+1)/2$, in particular $\ell>P$.
+For the companion matrix $M=\left(\begin{smallmatrix}u&-v\\1&0\end{smallmatrix}\right)$,
+the identity $M^d=U_d M-vU_{d-1}\operatorname{Id}$ gives
+\[
+ U_{sd}\equiv s(-vU_{d-1})^{s-1}U_d\pmod{\ell^2}
+\]
+by the bottom left entry. Thus $v_\ell(U_{sd})=1$.
+For any smaller $sd'$ in the group, $\ell\nmid U_{sd'}$
+because $d\nmid sd'$ by $(s,d)=1$. This proves the required
+independence within each group.
+
+For summability, define the nonnegative multiplicative function
+\[
+ w_P(m)=\prod_{\substack{q\mid m\\ q>P}}(1-1/q)^{-P}.
+\]
+For $q>P$ we have $(1-1/q)^{-P}-1\ll P/q$ with an absolute
+constant, since $P/(q-1)\le1$. Expanding the product into
+nonnegative squarefree divisor weights gives, uniformly in $P$,
+\[
+ \sum_{m\le Y}w_P(m)
+ \le Y\prod_{q>P}\left(1+\frac{(1-1/q)^{-P}-1}{q}\right)
+ \ll Y ,
+\]
+using $P\sum_{k>P}k^{-2}\le1$.
+For $P\ge3$, \eqref{eq:cut} forces $w_P(d)>(4/3)^P$.
+Consequently $|I_s(N)|\ll(N/s)(3/4)^P$, also for $P=2$ by
+enlarging the constant. For each prime $P$,
+\[
+ \sum_{\substack{s\ge1\\q\mid s\,\Rightarrow\,q\le P}}s^{-1/2}
+   =\prod_{q\le P}(1-q^{-1/2})^{-1}\le \exp(O(\sqrt P)),
+\]
+where the last bound follows even by summing over all integers
+from 2 to $P$. Thus the majorants for
+$\sqrt{|I_s(N)|/N}$ have finite sum over all $s$, by grouping
+according to $P$. For fixed $s$ this quantity tends to zero by
+the first assertion in \eqref{eq:good}. Dominated convergence
+completes the proof.
+\end{proof}
+
+\section{The path limit}
+
+\begin{lemma}\label{lem:moments}
+Assume $\grh$ and let $N=X^{o(1)}$ tend to infinity.
+Write $Z_j=\leg{U_j}{p}$ for the Legendre symbol at a random prime in
+$(X,2X]$. For any set $I\subseteq[1,N]$ of independent square
+classes and any fixed positive integer $k$, the moments
+$\E\prod_{i=1}^k Z_{j_i}$ for $j_i\in I$ differ from those of
+independent fair signs by $O_k(X^{-1/2+o(1)})$ uniformly in the
+tuple. For each fixed even $k\ge4$,
+\begin{equation}\label{eq:maximal}
+ \left\|\max_{m\le N}\left|\sum_{j\in I,\, j\le m}Z_j\right|
+       \right\|_{L^k}\ll_k \sqrt{|I|}.
+\end{equation}
+The constants may depend on the fixed Lucas sequence.
+\end{lemma}
+
+\begin{proof}
+The product of the $k$ Legendre symbols is a single quadratic
+character on primes outside the divisors of
+$Q=8\prod_i |U_{j_i}|$. The character is principal exactly when
+each index appears an even number of times. This follows as in
+Section 2, allowing the sign character of $-1$ as well.
+At primes dividing $Q$ in our interval both products vanish.
+Here $\log Q\ll_k N+1$ by the recurrence. Divide \eqref{eq:sharp}
+by the prime count in $(X,2X]$, which is $\asymp X/\log X$, and
+use the same formula with the trivial character modulo one for
+that count. This proves the moment comparison, including any
+vanishing symbols.
+
+For even $k$, the total error in the moment expansion over $m$ chosen indices is
+\[O_k(m^k X^{-1/2+o(1)})=o(1).\]
+For independent fair signs at most $O_k(m^{k/2})$ tuples have
+all multiplicities even, by pairing equal indices.
+Thus the sum on any such set has $L^k$ norm $O_k(\sqrt m)$
+for $m\ge1$.
+
+For nonempty $I$ order its indices and pad the sequence by zeros
+to a power of two $M<2|I|$. At level $l$, split it into $2^l$
+consecutive equal blocks. The $L^k$ norm of the largest absolute
+block sum is bounded by the $\ell^k$ norm of their $L^k$ bounds,
+at most $C_k 2^{l/k}\sqrt{M/2^l}$. Each prefix is a disjoint
+union of at most one block per level. Summing the convergent
+geometric series in $l$ gives \eqref{eq:maximal}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:path}]
+Form the polygonal path $S^{\good}$ by replacing $Z_j$ by zero
+off $\good$. By Lemmas~\ref{lem:partition} and \ref{lem:moments},
+Minkowski's inequality and the triangle inequality on the discarded
+set give, for every fixed even $k\ge4$,
+\begin{equation}\label{eq:remainder}
+ \left\|\|S_{X,N}-S^{\good}\|_\infty\right\|_{L^k}
+ \ll_k N^{-1/2}\left(o(\sqrt N)+\sum_I\sqrt{|I|}\right)=o(1).
+\end{equation}
+The maxima of absolute values on linear segments occur at endpoints.
+
+Consider a fixed real linear combination of finitely many evaluations
+of $S^{\good}$. For any fixed moment order $l$, the error against
+independent signs in this moment is
+$O_l(N^{l/2}X^{-1/2+o(1)})=o(1)$, with a constant depending also
+on the linear combination. In the independent model write the
+combination as $\sum_j b_j\epsilon_j$. Here
+$\max_j|b_j|\ll N^{-1/2}$, and by \eqref{eq:good} the covariance
+between the evaluations at $s,t$ tends to $\min(s,t)$.
+For example the grid count up to $N\min(s,t)$ loses at most
+$|\bad\cap[1,N]|$ terms and interpolation costs $O(1)$ terms.
+Thus $\sum b_j^2$ tends to the Brownian variance of the combination.
+The moment generating functions $\prod_j\cosh(zb_j)$ converge
+locally uniformly in complex $z$ to the corresponding Gaussian
+moment generating function by the Taylor expansion at zero.
+This proves convergence of every moment. The Gaussian law is
+moment determinate, so the method of moments and the
+Cramér--Wold criterion give convergence of finite-dimensional laws.
+
+For $|t-s|\ge1/N$, the fourth-moment bound in the preceding lemma
+and the two possible interpolated increments give
+\[
+ \|S^{\good}(t)-S^{\good}(s)\|_{L^4}\ll
+ N^{-1/2}\sqrt{N|t-s|+2}\ll\sqrt{|t-s|}.
+\]
+For shorter intervals use the deterministic slope bound $\sqrt N$.
+To detail the tightness argument, fix $0<\gamma<1/4$.
+By Markov's inequality and the union bound, the probability that
+some adjacent increment on a dyadic grid of mesh $2^{-l}$ exceeds
+$K2^{-\gamma l}$ in absolute value is at most
+$C K^{-4}2^{-(1-4\gamma)l}$. Summing over all $l\ge0$ costs
+$O_\gamma(K^{-4})$. On the complementary event the paths have
+Hölder constant $O_\gamma(K)$ of order $\gamma$. Indeed approximate
+each of $s,t$ from below at a mesh between $|s-t|$ and $2|s-t|$.
+The two grid points are at most one step apart, and at every finer
+level each approximation changes by at most one step. Sum the
+geometric series and use continuity. Since the paths start at zero,
+Arzelà--Ascoli gives tightness. Finite-dimensional convergence
+therefore yields $S^{\good}\Rightarrow W$ in $C[0,1]$
+\cite[Chapter 2]{Bill}. Together with \eqref{eq:remainder} this proves
+the same assertion for $S_{X,N}$.
+The maximal bound \eqref{eq:maximal} for $\good$ and
+\eqref{eq:remainder} imply uniform integrability of every fixed
+power of the supremum norm, by choosing a strictly higher even
+moment. This proves the moment assertion.
+
+Finally, the probability that $p$ divides any of $U_1,\ldots,U_N$
+is $O(N^2/X)=o(1)$ by the logarithm of their absolute product and
+the prime number theorem. Off this event,
+$(2D_N(p)-N)/\sqrt N=-S_{X,N}(1)$. The stated normal limit follows.
+\end{proof}
+
+\begin{remark}
+For $N=\lfloor c\log X/\log\alpha\rfloor$ with fixed $c>0$, the
+Fibonacci index $N(p^c)$ differs from $N$ by $O_c(1)$ throughout
+$(X,2X]$. Thus the normal limit applies to the count through the
+moving cutoff $F_j\le p^c$ as well. This typical fluctuation result
+does not imply the far-tail estimate in Theorem~\ref{thm:counts}.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{BS}
+E.~Bach and J.~Sorenson, \emph{Explicit bounds for primes in residue classes},
+Math. Comp. \textbf{65} (1996), no.~216, 1717--1735.
+\href{https://doi.org/10.1090/S0025-5718-96-00763-6}{doi:10.1090/S0025-5718-96-00763-6}.
+
+\bibitem{Bill}
+P.~Billingsley, \emph{Convergence of Probability Measures}, second ed.,
+Wiley Series in Probability and Statistics, John Wiley \& Sons,
+New York, 1999.
+
+\bibitem{Cohn}
+J.~H.~E. Cohn, \emph{On square Fibonacci numbers},
+J. London Math. Soc. \textbf{39} (1964), 537--540.
+\href{https://doi.org/10.1112/jlms/s1-39.1.537}{doi:10.1112/jlms/s1-39.1.537}.
+
+\bibitem{HL}
+A.~Hussain and Y.~Lamzouri, \emph{The limiting distribution of Legendre
+paths}, J. Éc. polytech. Math. \textbf{11} (2024), 589--611.
+\href{https://doi.org/10.5802/jep.260}{doi:10.5802/jep.260}.
+
+\bibitem{Release}
+OpenAI, \emph{Mathematical research releases}, December 2026,
+\href{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1}{source snapshot 0a7d702}.
+See the files for effective $abc$ and for the Dirichlet
+generalized Riemann hypothesis.
+
+\bibitem{Riasat}
+S.~Riasat, \emph{On primitive divisor multiplicities of Lucas sequences},
+preprint, 2026, \href{https://arxiv.org/abs/2611.20650}{arXiv:2611.20650}.
+
+\bibitem{Sun}
+Z.-W.~Sun, \emph{New observations on primitive roots modulo primes},
+Nanjing Univ. J. Math. Biquarterly \textbf{36} (2019), no.~2, 108--133.
+\href{https://arxiv.org/abs/1405.0290v5}{arXiv:1405.0290v5}.
+
+\bibitem{MO}
+Z.-W.~Sun, \emph{Does each prime $p>3$ have a quadratic nonresidue
+which is a Mersenne number?}, MathOverflow, 31 May 2018,
+\href{https://mathoverflow.net/questions/301624}{question 301624}.
+
+\end{thebibliography}
+\end{document}

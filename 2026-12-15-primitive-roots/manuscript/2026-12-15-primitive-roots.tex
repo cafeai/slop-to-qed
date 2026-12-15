@@ -1,0 +1,499 @@
+% Compile twice with pdfLaTeX. The references are included below.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,oneside,reqno]{amsart}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[a4paper,textwidth=157mm,textheight=238mm,headheight=15pt,headsep=7mm,centering]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{xcolor}
+\definecolor{linkink}{RGB}{22,61,92}
+\usepackage[colorlinks,linkcolor=linkink,citecolor=linkink,urlcolor=linkink,bookmarksnumbered]{hyperref}
+\hypersetup{pdfauthor={cafeai},pdftitle={Primitive roots and Pythagorean triples},pdfsubject={Multiplicative characters, primitive roots and explicit estimates}}
+\setlength{\emergencystretch}{1.8em}
+\setcounter{tocdepth}{1}
+\raggedbottom
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\overline{\mathbb Q}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\rad}{\operatorname{rad}}
+\title[Primitive roots and Pythagorean triples]{Primitive roots and Pythagorean triples}
+\author[cafeai]{\NoCaseChange{cafeai}}
+\date{December 15, 2026}
+% Move the fixed writing date from the AMS footnote to the byline.
+\makeatletter
+\let\paperdate\@date
+\let\@date\@empty
+\dedicatory{\normalfont\small\paperdate}
+\makeatother
+\thanks{AI-assisted research draft for review. The computational proofs include finite searches. Dirichlet GRH is assumed only for the primitive-area, side-product and common-generator results.}
+\subjclass[2020]{Primary 11A07, Secondary 11L40, 11N36}
+\keywords{primitive roots, Pythagorean triples, character sums, common generators, nonresidues}
+
+\begin{document}
+\newcommand{\F}{\mathbb F}
+\newcommand{\ind}{\mathbf 1}
+\begin{abstract}
+For every prime $p>31$ we construct an integral right triangle below $p$ whose area and perimeter are nonzero squares modulo $p$. The optimal uniform bound for its hypotenuse is 41. We also bound the hypotenuse when all three sides are quadratic nonresidues and prove a sharp simultaneous lifting theorem for reciprocal maps. Under Dirichlet GRH we obtain triangles with primitive area or primitive side product in the ranges conjectured by Zhi-Wei Sun, and give an explicit bound for common prime generators.
+\end{abstract}
+\maketitle
+
+\section{Statements and method}\label{sec:intro}
+Throughout, $p$ denotes a prime. An integer is \emph{primitive} modulo $m$ if its class generates $(\Z/m\Z)^\times$. A triangle below $p$ means a triple of positive integers $a,b,c<p$ satisfying $a^2+b^2=c^2$ in the integers. Its area is $ab/2$, its perimeter is $a+b+c$, and its side product is $abc$. All quadratic residues in the statements below are nonzero.
+
+\begin{theorem}\label{thm:elementary}
+The following assertions hold.
+\begin{enumerate}
+\item For every $p>31$, there is a triangle below $p$ with area and perimeter both quadratic residues modulo $p$. Its hypotenuse may be taken at most 41. The prime cutoff and this bound are sharp.
+\item For $p>7$, $p\ne13$, there is a positive integer $g$ such that $g$ and $g+g^{-1}$ are primitive modulo every $p^k$, $k\ge1$. For $p>5$, $p\notin\{13,61\}$, the same holds with $g-g^{-1}$. The choices may depend on the sign.
+\end{enumerate}
+\end{theorem}
+
+These assertions address Conjectures 4.3(ii) and 4.10 of \cite{Sun}.
+
+\medskip
+\noindent\textbf{Hypothesis GRH.}
+For every primitive Dirichlet character, all nontrivial zeros of its $L$-function lie on $\Re s=1/2$. We include conductor one. We state this input explicitly, in the form appearing in \cite{OA}.
+
+\begin{theorem}\label{thm:dependent}
+Assume GRH.
+\begin{enumerate}
+\item For every $p>7$ there is a triangle below $p$ whose area is primitive modulo $p$.
+\item For every $p>13$, $p\ne31$, there is a triangle below $p$ whose side product is primitive modulo $p$.
+\item For fixed $n\ge1$ and primes $q_1,\ldots,q_n$ with $\max q_i$ sufficiently large, there is a prime $g\le(q_1\cdots q_n)^{1/n}$ primitive modulo every $q_i$.
+\end{enumerate}
+\end{theorem}
+
+The first two parts are Conjectures 4.3(i) and 4.2(ii) of \cite{Sun}. Wu and Ni \cite[Theorem 1.1]{WN} proved the area assertion for sufficiently large primes without GRH. Here explicit estimates and finite searches cover every prime in the two stated ranges. The last assertion strengthens Conjecture 4.1(ii), whose bound includes a factor $n!$. Repetitions in the list are allowed. We do not settle the exceptional pairs in Conjecture 4.1(i).
+
+For the triangles we first find a side product or area outside one proper subgroup. We can then scale all three sides to sieve the remaining prime divisors of $p-1$. The common-generator problem instead uses a sieve on the product of the local unit groups.
+
+\section{Quadratic residues on triangles}\label{sec:short}
+\begin{proof}[Proof of Theorem~\ref{thm:elementary}(1)]
+Let $\alpha,\beta,\gamma$ be the Legendre symbols of $2,3,5$ modulo $p>31$. Direct factorization gives
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Triangle & Area & Perimeter & Area sign & Perimeter sign\\\midrule
+$(6,8,10)$&24&24&$\alpha\beta$&$\alpha\beta$\\
+$(5,12,13)$&30&30&$\alpha\beta\gamma$&$\alpha\beta\gamma$\\
+$(16,30,34)$&240&80&$\beta\gamma$&$\gamma$\\
+$(9,40,41)$&180&90&$\gamma$&$\alpha\gamma$\\
+\bottomrule
+\end{tabular}
+\end{center}
+If the first two rows fail, then $\alpha\beta=\alpha\beta\gamma=-1$, so $\gamma=1$ and exactly one of $\alpha,\beta$ is positive. One of the remaining rows works. This proves the assertion for $p>41$. At 37 the second row works since $30\equiv17^2$. At 41 take $(12,35,37)$ with $210\equiv13^2$ and $84\equiv17^2$.
+
+For sharpness, at $p=199$ the signs of $2,3,5,7$ are $+,-,+,+$. The primitive triples of hypotenuse below 41 are
+\[
+ (3,4,5),\ (5,12,13),\ (8,15,17),\ (7,24,25),\ (20,21,29),\ (12,35,37).
+\]
+This follows from Euclid's parametrization with coprime opposite-parity parameters $m>n>0$ and $m^2+n^2\le40$. Their areas are $6,30,60,84,210,210$, all nonsquares modulo 199. Scaling preserves that property.
+
+At 31 the primitive triples below the prime are the first five on the list. Their areas modulo 31 are $6,30,29,22,24$, all nonsquares. Thus no scaling of these triples below 31 works.
+\end{proof}
+
+\begin{proposition}\label{prop:signs}
+For every prime $p>50$, let $n_p$ be the least positive quadratic nonresidue modulo $p$. There is a triangle below $p$ with all three sides quadratic nonresidues and hypotenuse at most $\max(1599,5n_p)$.
+\end{proposition}
+
+\begin{proof}
+We address the second question in \cite{MOsigns}. Write $n=n_p$ and $k=\lceil p/n\rceil$. Then $0<kn-p<n$. If $k<n$, both $k$ and $kn-p$ are residues, contradicting $(kn-p)/k\equiv n\pmod p$. Thus $k\ge n$, giving $n(n-1)<p$.
+
+Suppose $p>2665$. If $n>5$, each of $3n,4n,5n$ is a nonresidue and $5n\le n(n-1)<p$. If $n\le5$, we use the monochromatic-triple bound of \cite[Proposition 4.1]{EFMR} and refine the size estimate by retaining the sign of each candidate. Specifically, enumerate the primitive triples
+\[
+ (m^2-r^2,2mr,m^2+r^2),\quad m>r>0,\quad (m,r)=1,\quad
+ m+r\text{ odd},\quad m^2+r^2\le533.
+\]
+Retain triples whose three coordinates become perfect squares on removing all factors at the thirteen primes up to 41. Their signs are determined by those thirteen prime signs. Among the $8192$ assignments, $7168$ have a negative sign at one or more of $2,3,5$. For each such assignment take the first negative prime as $n$. Keep a triple with three negative signs unchanged, and multiply a triple with three positive signs by $n$. The largest, over these assignments, of the least resulting hypotenuses is $1599$.
+
+For the $371$ primes $50<p\le2665$, direct enumeration of primitive triples and their least-nonresidue multiples gives a largest required hypotenuse of $195$, attained at $p=641$. Both finite checks are implemented in \texttt{code/review/signs.py}.
+\end{proof}
+
+\section{Simultaneous reciprocal lifts}\label{sec:lifts}
+For integers $a,b$ put $F_{a,b}(z)=az+b/z$. At a unit we evaluate this rational function in the localization of $\Z$ at $p$, so that it has a reduction modulo every positive power of $p$.
+
+\begin{theorem}\label{thm:lift}
+Let $p$ be an odd prime, $x\in\F_p^\times$, and let $\mathcal F$ be a set of $r$ coefficient pairs $(a,b)\in\Z^2$. Suppose, for each of them, that $F_{a,b}(x)$ generates $\F_p^\times$ and $ax^2\ne b$ in $\F_p$. There are at least $p-r$ integers $0<y<p^2$, $y\equiv x\pmod p$, for which every $F_{a,b}(y)$ is primitive modulo every power $p^k$, $k\ge1$. For each $0\le r\le p$ the lower bound is sharp even at any prescribed primitive $x$.
+\end{theorem}
+\begin{proof}
+Write $x_0\in\{1,\ldots,p-1\}$ for the representative of $x$. For each $F=F_{a,b}$ we have
+\[
+ F(x_0+tp)^{p-1}\equiv F(x_0)^{p-1}+
+ tp(p-1)F(x_0)^{p-2}F'(x_0)\pmod{p^2}.
+\]
+Since $F'(x)=a-b/x^2\ne0$, exactly one $t\bmod p$ makes the left side equal to 1 modulo $p^2$. The union of these forbidden residues has size at most $r$.
+
+For each remaining $y=x_0+tp$, $0\le t<p$, we have $v_p(F(y)^{p-1}-1)=1$. Raising a unit congruent to 1 modulo $p$ to its $p$th power increases this valuation by one, by the binomial theorem for odd $p$. The order is divisible by $p-1$ by reduction, divides $(p-1)p^{k-1}$, and for $k\ge2$ does not divide $(p-1)p^{k-2}$. This proves the first assertion.
+
+If $x$ is primitive, prescribe any $r$ forbidden digits $t\in\{0,\ldots,p-1\}$. For each, include the map $z\mapsto (x_0+tp)^{p-1}z$. The coefficient is one modulo $p$, and at the corresponding lift the value is $(x_0+tp)^p$. Its $(p-1)$st power is one modulo $p^2$ by Euler's theorem. This is its unique forbidden digit. The coefficients are distinct as positive integers, proving sharpness.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:elementary}(2)]
+For the chosen sign $\varepsilon\in\{1,-1\}$ and its stated prime range,
+\cite[Corollary 2(i),(ii)]{COST} gives $x$ with $x$ and $x+\varepsilon/x$ both primitive modulo $p$. Since $p-1>4$, $x^2\ne\varepsilon$. Apply Theorem~\ref{thm:lift} to the maps $z\mapsto z$ and $z\mapsto z+\varepsilon/z$, leaving at least $p-2$ lifts.
+\end{proof}
+
+\begin{corollary}\label{cor:shifts}
+Let $x\in\F_p^\times$ with $p$ odd, and let $E$ be any finite set of integers pairwise distinct modulo $p$. For at least $p-\varphi(p-1)$ lifts $0<y<p^2$ of $x$, the value $y+e/y$ is primitive at every level simultaneously for every $e\in E$ such that $x+e/x$ is primitive modulo $p$ and $x^2\ne e\bmod p$.
+\end{corollary}
+\begin{proof}
+The map $e\mapsto x+e/x$ is injective on the residues in $E$. Hence at most $\varphi(p-1)$ shifts qualify. Apply Theorem~\ref{thm:lift}.
+\end{proof}
+
+\begin{proposition}[Rational functions]\label{prop:rational}
+Fix an odd prime $p$ and any $x\in\F_p$ with representative $0\le X<p$. Let $\mathcal R$ be a finite family of pairs of integer polynomials $(P,Q)$ with $Q(x)\ne0$ and $P(x)/Q(x)$ primitive modulo $p$. For each pair put
+\[
+ B=P^{p-1}-Q^{p-1},\qquad c=B(X)/p\bmod p,\qquad d=B'(x).
+\]
+If any pair has $c=d=0$, no lift $X+tp$ works simultaneously at all levels. Otherwise the number of successful digits $t\in\F_p$ is
+\[
+ p-\#\{-c/d:(P,Q)\in\mathcal R,\ d\ne0\}.
+\]
+\end{proposition}
+\begin{proof}
+Fermat's theorem gives $B(X)\equiv0\bmod p$. Taylor expansion at $X$ gives
+$B(X+tp)\equiv p(c+dt)\bmod p^2$. Since $Q(X+tp)$ is a unit, the valuation criterion in Theorem~\ref{thm:lift} gives success at every positive level if and only if $c+dt\ne0$ in $\F_p$. This proves the count, including the case $d=0$ and $c\ne0$, when no digit is excluded. Differentiation gives $dP(x)Q(x)=-(P'Q-PQ')(x)$, so the vanishing of $d$ is precisely the vanishing of the derivative of the rational function.
+\end{proof}
+
+\section{Scaling a triangle to a primitive root}\label{sec:triangles}
+A triangle of hypotenuse $h$ scaled by $k$ has area multiplied by $k^2$ and side product by $k^3$. Write $A$ for the initial quantity and $e\in\{2,3\}$ for the exponent. We need $1\le k<x=p/h$ with $Ak^e$ primitive. Assume $p\nmid A$ and, if $e\mid p-1$, assume $A$ is not an $e$th power modulo $p$.
+
+For each prime $q\mid p-1$, write $B_q$ for the indicator of $q$th powers in $\F_p^\times$ and set $G_q=1-B_q$. Character orthogonality gives
+\begin{equation}\label{eq:chars}
+ B_q(t)=q^{-1}\sum_{\chi^q=1}\chi(t)\qquad (t\in\F_p^\times).
+\end{equation}
+A unit is primitive precisely when $G_q$ equals one there for every prime $q\mid p-1$. The initial condition on $A$ already takes care of $q=e$ when $e\mid p-1$. Let $q_1<\dots<q_r$ be the other distinct prime factors of $p-1$. For a cut $0\le l<r$, put
+\[
+ s=r-l,\qquad \delta=1-\sum_{j>l}1/q_j,\qquad
+ W=2^l\left(2+\frac{s-1}{\delta}\right)-1.
+\]
+We use this cut only if $\delta>0$. For $l=r$ put $W=2^r-1$.
+
+\begin{lemma}\label{lem:scale}
+Assume GRH, $p\ge10^8$ and $1<h<p$. There is a suitable scale provided
+\begin{equation}\label{eq:scale}
+ p\ge10^4h,\qquad \sqrt p>1.6 W\sqrt h\log p.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $r=0$ take $k=1$. Otherwise, for $p\nmid k$ put $F_j(k)=G_{q_j}(Ak^e)$ and $\theta_j=1-1/q_j$. By \eqref{eq:chars},
+\[
+ F_j(k)=\theta_j\left(1-\frac1{q_j-1}
+ \sum_{\operatorname{ord}\chi=q_j}\chi(A)\chi^e(k)\right).
+\]
+The powers $\chi^e$ still have order $q_j$. A product from any nonempty collection of distinct indices is nonprincipal. Use
+\[
+ \prod_j F_j\ \ge\ \prod_{j\le l}F_j\left(1-\sum_{j>l}(1-F_j)\right).
+\]
+Divide the right side by $\delta\prod_{j\le l}\theta_j$, taking $\delta=1$ for $l=r$. The constant coefficient is one. For $l<r$ the remaining absolute coefficient sum is at most
+\[
+ (2^l-1)+\frac{2^l}\delta\sum_{j>l}\theta_j
+ =2^l\left(2+\frac{s-1}\delta\right)-1=W .
+\]
+For $l=r$ expansion of the full product gives the stated $W$.
+
+Put $L=\log p$. Since $10^4\le x<p$, the weights $w(k)=\Lambda(k)(1-k/x)$ for $1\le k<x$ satisfy, by \cite[Lemma 1]{MTT},
+\[
+ \sum w(k)\ge x/2-\sqrt x/20-3,\qquad
+ \left|\sum w(k)\psi(k)\right|\le0.79\sqrt x\,L
+\]
+for each nonprincipal character $\psi$ modulo $p$. Here $\Lambda$ is the von Mangoldt function. Indeed the constant in \cite[(4)]{MTT} is at most
+\[
+ \tfrac23(1+2/100+3/100^3)(1+5/54)+(1+2/18)/100 <0.79
+\]
+by $L>18$ and $\log x\le L$. Thus a positive weighted sum against the normalized test follows from $\sqrt x>1.6WL$ since $W\ge1$ and
+$(1/10+6/100)/18+2(0.79)<1.6$. This is exactly the second inequality of \eqref{eq:scale}. The normalizing factor is positive, so some $k$ works. The integer $k$ may be a prime power, and we use it as it stands.
+\end{proof}
+
+\subsection{Finding the initial triangle}
+For integers $m>n>0$ put $T(m,n)=(m^2-n^2,2mn,m^2+n^2)$. Its area is $mn(m^2-n^2)$ and its side product is $2mn(m-n)(m+n)(m^2+n^2)$.
+
+For a proper subgroup of $\F_p^\times$, the least positive integer outside it is prime by multiplicativity. For $p\ge10^8$, \cite[Theorem 1.1(2)]{LLS} under GRH bounds that prime by $L^2$ since $p$ has no prime factor below $L^2$. We apply this to the square and cube subgroups. All initial hypotenuses below are less than $p$, since $L^4<p$ in this range.
+
+\begin{lemma}\label{lem:initial}
+If the least quadratic nonresidue is $\ell\le t$ with $t\ge11$, there is a nonsquare area with $h\le t^2$. If $p\equiv1\bmod3$ and $\ell$ is the least noncube, there is a noncube side product with $h\le\max(85,(\ell^2+9)/2)$.
+\end{lemma}
+\begin{proof}
+For the area, when $\ell\ge5$ take $T(\ell-1,1)$. The area $(\ell-2)(\ell-1)\ell$ is a nonsquare. For $\ell=2,3$ use $T(2,1)$ if 6 is a nonsquare. Otherwise both 2 and 3 are nonsquares. Use $T(4,1)$ if 5 is a square and $T(5,1)$ otherwise, with respective areas 60 and 120.
+
+For the product, first suppose $\ell\le5$. List the side products of
+\[
+ (3,4,5),\ (5,12,13),\ (8,15,17),\ (7,24,25),\
+ (33,56,65),\ (16,63,65),\ (36,77,85)
+\]
+in that order. Multiplying them raised to the seven entries of a row gives the prime in the first column times the cube of the last entry, by direct calculation.
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$\ell$&Exponents&Cube root of quotient\\\midrule
+2&2,0,2,2,2,1,1&3,087,564,480,000\\
+3&1,1,0,1,0,2,0&655,200\\
+5&2,2,2,1,2,2,1&481,660,058,880,000\\
+\bottomrule
+\end{tabular}
+\end{center}
+At least one of the seven products must therefore be a noncube.
+
+For $\ell\ge7$ choose $d=1$ when $\ell\equiv\pm2\pmod5$ and $d=3$ otherwise. Put $m=(\ell+d)/2$, $n=(\ell-d)/2$. Then $H=m^2+n^2=(\ell^2+d^2)/2$ is divisible by 5. Each of $2,m,n,m-n$ is a cube by minimality. If $H$ is a cube, the side product $2mn(m-n)\ell H$ is a noncube.
+
+Otherwise $H$ has a noncube prime divisor $r\ge\ell>5$. Since $5\mid H$, $r\le H/5$. As $\gcd(m,n)$ divides both $\ell$ and $d$, it equals one. Thus $-1$ is a square modulo $r$. Write $r=u^2+v^2$ with $u>v>0$ by the two-square theorem. Now
+\[
+ u+v\le\sqrt{2r}\le\sqrt{(\ell^2+9)/5}<\ell .
+\]
+In the side product of $T(u,v)$ all displayed factors except $r$ are cubes. This second triangle works.
+\end{proof}
+
+\subsection{Analytic cutoffs}
+For the area use the smallest possible odd primes to maximize $W$ at a fixed $r$. For the side product when $3\mid p-1$, the list of prime factors excluding 3 is obtained from the area list by exchanging 3 for 2. This leaves $r$ and every tail after the first term unchanged. In each row below $r\le R$ by the primorial bound. Use $l=1$ or the full product for $r\le1$. The table guarantees \eqref{eq:scale} for $h\le t^2$.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Lower endpoint & Upper (excluded) & $t$ & $R$ & Upper bound for $W$\\\midrule
+$10^8$&$2\cdot10^8$&11&7&30\\
+$2\cdot10^8$&$5\cdot10^8$&11&8&39\\
+$5\cdot10^8$&$10^9$&17&8&39\\
+$10^9$&$2\cdot10^9$&23&8&39\\
+$2\cdot10^9$&$5\cdot10^9$&31&8&39\\
+$5\cdot10^9$&$10^{10}$&37&9&50\\
+$10^{10}$&$2\cdot10^{10}$&53&9&50\\
+$2\cdot10^{10}$&$5\cdot10^{10}$&73&9&50\\
+$5\cdot10^{10}$&$10^{11}$&113&9&50\\
+$10^{11}$&$2\cdot10^{11}$&149&9&50\\
+$2\cdot10^{11}$&$7\cdot10^{12}$&149&10&63\\
+$7\cdot10^{12}$&$10^{14}$&149&11&78\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The scripts \texttt{verify\_bounds.py} and \texttt{product\_bound.py} in \texttt{code/review/} check the inequalities at the lower endpoints using rational arithmetic and Taylor lower bounds for the exponential. The relevant ratios increase by logarithmic differentiation. For the cubic case from $4\cdot10^{12}$ onward in this table we may instead take the slightly relaxed $h\le(L^4+25)/2$, using $L<30$ at $4\cdot10^{12}$ and $7\cdot10^{12}$.
+
+For $10^{14}\le p<10^{23}$ one has $r\le16$. With $l=2$ (or the full product if smaller), $W<163$ and \eqref{eq:scale} holds with $h\le L^4$ since $\log 10^{14}<32.24$. For $p\ge10^{23}$ use the full product. Then $2^r\le p^{1/4}$ since $16^{19}<10^{23}$ and the first 20 primes have product exceeding $16^{20}$. Each further prime exceeds 16. Now $p^{1/4}>1.6 L^3$ from $10^{23}$ on.
+
+For the product with $3\nmid p-1$ we may take $(3,4,5)$ since cubing is bijective. Use $h=5$ and split $[10^8,10^{23})$ at $10^9,10^{14}$. Primorial bounds give $r\le9,12,17$ respectively. With $l=2,2,3$ capped at $r$, excluding 3 gives $W<56,94,240$, sufficient at the respective lower endpoints. The full-product tail above $10^{23}$ is unchanged.
+
+\subsection{Verifying the remaining primes}
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:dependent}(1) and (2)]
+We test every eligible prime below $10^8$. In the table we need only primes for which every prime up to $t$ belongs to the subgroup, by Lemmas~\ref{lem:scale} and~\ref{lem:initial}. For cubes we stop at $4\cdot10^{12}$ and require $p\equiv1\pmod3$. The analytic estimates cover all other cases.
+
+\emph{Quadratic filter.}
+If 2 is a square then $p\equiv\varepsilon\pmod8$, $\varepsilon=\pm1$. Quadratic reciprocity gives $(q/p)=(\varepsilon p/q)$ for odd primes $q<p$. Below $10^{10}$ generate allowed classes modulo $8\cdot3\cdot5\cdot7\cdot11$ and test further signs. Above that split the conditions through 47 into the coprime moduli
+\[
+ M=8\cdot13\cdot17\cdot19\cdot29\cdot37\cdot43,\qquad
+ N=3\cdot5\cdot7\cdot11\cdot23\cdot31\cdot41\cdot47.
+\]
+For each permitted $a\bmod M$ write $p=a+jM$. Then $aM^{-1}+j$ modulo $N$ lies in the sorted list of $bM^{-1}$ for permitted $b\bmod N$. Search the corresponding interval allowing wraparound, then check the remaining signs to $t$.
+
+\emph{Cubic filter.}
+Since 2 and 3 are cubes, write $p=a^2+243b^2$ by \cite[Lemma 2.3 and Theorem 2.4]{Pollack}. Indeed $4p=L_0^2+27M_0^2$ with $2\mid L_0$ and $6\mid M_0$, so take $L_0=2a$ and $M_0=6b$. For every prime $5\le q\le t$, \cite[Theorem 1]{Vander} requires a solution $z$ of
+\[
+ (z^2-1)a\equiv 3z(z^2-9)b\pmod q.
+\]
+Enumerate the permitted lines modulo each $q$ up to a chosen cutoff at most 29, including $b=0$. Intersect them by the Chinese remainder theorem. If the vertical conditions give $b\equiv0\bmod F$ and the others give $a\equiv Cb\bmod R$, the resulting lattice has basis $(R,0),(CF\bmod R,F)$ of determinant $D=RF$. Take a reduced basis $u,v$ for the norm $a^2+243b^2$. For $h=\|u\|^2$ and $c=\langle u,v\rangle$,
+\[
+ h\|iu+jv\|^2=(ih+jc)^2+243D^2j^2 .
+\]
+This bounds $j$ and gives an interval for $i$ at each $j$. Negation permits $j\ge0$, and at $j=0$ prime norm requires $|i|=1$. For $j>0$, enumerate outwards from the integer nearest $-jc/h$ in both directions. Convexity ensures exact coverage. Test remaining congruences and the range condition. Details and controls are in \texttt{code/triangles.md}.
+
+\emph{Witness tests.}
+A sieve and trial division up to $10^7$ and $2\cdot10^6$ respectively certify primality of all survivors. For each prime factor $q\mid p-1$ a nonzero candidate $v$ must satisfy $v^{(p-1)/q}\ne1\bmod p$. Both programs abort on any missing witness and check $k(m^2+n^2)<p$. The two exhaustive computations yield
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+File in \texttt{code/review/}& Below $10^8$ & Filtered above & Total\\\midrule
+\texttt{triangles.cpp}&5,761,451&1,049,600&6,811,051\\
+\texttt{side\_product.cpp}&5,761,448&49,079&5,810,527\\
+\bottomrule
+\end{tabular}
+\end{center}
+Together with \eqref{eq:scale} and the cutoffs this proves the two claims.
+\end{proof}
+
+\section{Small prime common generators}\label{sec:common}
+We finish with an explicit uniform form of the common-generator assertion, allowing the number of moduli to vary. For a single prime there are much sharper estimates, for example \cite[Theorem 3]{Shoup}. See also Sun's question \cite{MOcommon} for distinct prime moduli. Generating each local factor separately is stronger than merely attaining the exponent of the product group.
+
+\begin{theorem}\label{thm:uniform}
+Assume GRH. Let $\mathcal P$ be a nonempty set of $k$ distinct primes, and put
+\[
+ Q=\prod_{p\in\mathcal P}p^2,\qquad y=8\log(2Q),\qquad
+ D=\prod_{p\in\mathcal P}\frac{\varphi(p(p-1))}{p(p-1)} .
+\]
+Whenever $x\ge y^{400k}$, at least
+\[
+ \frac{8Dx}{35\log(2x)}
+\]
+primes $g\in(x,2x)$ generate the unit group modulo every positive power of each odd $p\in\mathcal P$, and modulo 2 and 4 if $2\in\mathcal P$.
+\end{theorem}
+
+\subsection{A uniform prime estimate}
+Put $f(u)=140(u-1)^3(2-u)^3$ on $[1,2]$, zero elsewhere. Then $\int f=1$ and $\max f=35/16$.
+
+\begin{lemma}\label{lem:smooth}
+Under GRH, for every character $\chi$ modulo $Q\ge4$ and $x\ge2$ one has
+\[
+ \left|\sum_{g\ \mathrm{prime}}\chi(g)\log g\, f(g/x)-\ind_{\chi=\chi_0}x\right|
+ \le 10^{10}x^{3/4}\log(2Q).
+\]
+\end{lemma}
+\begin{proof}
+Write $s_0=2+\ii t$ and $H=\log(2Q(2+|t|))$. For nonprincipal $\chi$ take the analytic logarithm $F(s)=\log L(s,\chi)$ on $\Re s>1/2$ fixed by the Euler series. The extra Euler factors in the imprimitive case have no zeros there. For the principal calculation first use $\zeta$ and take $F(s)=\log((s-1)\zeta(s))$, with the usual logarithm of $1+\ii t$ at the center. In either case $|F(s_0)|\le\log\zeta(2)+\log(2+|t|)+\pi/2\le2H$.
+
+On $|s-s_0|\le11/8$ one has $\Re s\ge5/8$ and $|s|,|s-1|\le2(2+|t|)$. Partial summation with $|\sum_{n\le u}\chi(n)|\le Q$ for nonprincipal characters and the integral formula
+$\zeta(s)=s/(s-1)-s\int_1^\infty\{u\}u^{-s-1}\,du$ give
+\[
+ |L(s,\chi)|\le\tfrac85 Q|s|,\qquad |(s-1)\zeta(s)|\le1+\tfrac85 |s||s-1|
+\]
+in the respective cases. Hence $\Re F(s)\le4H$. Borel--Carath\'eodory with radii $22/16,21/16$ yields $|F(s)|\le(42\cdot4+43\cdot2)H=254H$ on the inner disk. By Cauchy's derivative estimate on radius $1/16$ we have $|F'(s)|\le4064H$ when $|s-s_0|\le5/4$. On the vertical line $\Re s=3/4$ and on the horizontal segments $3/4\le\Re s\le2$ at $|t|\ge1$, the additional term $1/(s-1)$ when using $\zeta$ has modulus at most 4. The logarithmic derivatives needed there are bounded by $5000H$.
+
+Use Mellin inversion with $\widehat f(s)=\int_1^2f(u)u^{s-1}\,du$ and the Dirichlet series for $-L'/L$, or $-\zeta'/\zeta$ in the principal case. The integral of the product with $x^s\widehat f(s)$ on real part 2, normalized by $1/(2\pi\ii)$, counts prime powers with the von Mangoldt weight. Shift to real part $3/4$. There is only the residue $x$ at one for $\zeta$. Three integrations by parts give decay $O((1+|t|)^{-3})$ uniformly on the strip. On the new line,
+\[
+ |\widehat f(3/4+\ii t)|\le\min(1,8\cdot16800/|t|^3)
+ \le\frac{1\,100\,000}{(1+|t|)^3}.
+\]
+Here the endpoint values of $f,f',f''$ vanish and $|f'''|\le140(6+54+54+6)$ on $(1,2)$. Since
+\[
+ \int_{\R}\frac{H}{(1+|t|)^3}\,dt
+ \le\log(2Q)+\log2+1/2\le2\log(2Q),
+\]
+the vertical integral costs at most $2\cdot10^9 x^{3/4}\log(2Q)$. The total contribution of proper prime powers has modulus at most $(35/16)\sqrt{2x}\log(2x)\le16x^{3/4}$, by summing the weights for each possible base. Removing primes dividing $Q$ from the principal sum costs at most $(35/16)\log Q$. These bounds imply the assertion.
+\end{proof}
+
+\subsection{Truncated inclusion-exclusion}
+\begin{proof}[Proof of Theorem~\ref{thm:uniform}]
+By the Chinese remainder theorem the unit group modulo $Q$ is a product of cyclic groups of orders $m_p=p(p-1)$. For each prime $\ell\mid m_p$ consider the event $A_{p,\ell}$ that the component modulo $p^2$ is an $\ell$th power. A unit generates every component if and only if none occurs. In the cyclic coordinate the event is divisibility of a discrete logarithm by $\ell$. The intersection for any subset $T$ of these events is a subgroup of index $d_T=\prod_{(p,\ell)\in T}\ell$. Thus the events are independent for uniform units. Their independence is never assumed for primes.
+
+By orthogonality the intersection indicator, extended by zero on nonunits, is the average of the $d_T$ characters trivial on that subgroup. Its prime sum in Lemma~\ref{lem:smooth} consequently has main term $x/d_T$ with the same error bound regardless of index.
+
+Let $b=\sum_{p\in\mathcal P}\omega(m_p)\le\log Q/\log 2$, the number of events. For $j\ge0$ put $Y_j=y^{2^{-j}}$ and use the $J$ consecutive blocks with $Y_j\ge2$, starting at zero. The $j$th block comprises the events with $\sqrt{Y_j}<\ell\le Y_j$. Events with $\ell>y$ are called large. Since $y\ge8\log8$, $J\le1+\log_2(\log y/\log 2)\le2\log y$.
+
+Take expectations over uniform units. Let $N_j$ count true events in block $j$. Then $\mu_j=\mathbb E N_j\le4k$. Indeed, for each $Y\ge2$,
+\[
+ \sum_{\ell\le Y,\ \ell\ \mathrm{prime}}\frac{\log\ell}{\ell}\le2\log Y
+\]
+by comparing $\log(\lfloor Y\rfloor!)$ with $\sum_{\ell\le Y}\lfloor\lfloor Y\rfloor/\ell\rfloor\log\ell$ over primes and using $\lfloor v\rfloor\ge v/2$ for $v\ge1$. In the block, $\log\ell>\tfrac12\log Y_j$ and each prime occurs at most $k$ times.
+
+For $r_j=32k+2j$ set
+\[
+ U_j=\sum_{s=0}^{r_j}(-1)^s\binom{N_j}{s},\qquad
+ \Delta_j=\binom{N_j}{r_j},\qquad I_j=\ind_{N_j=0}.
+\]
+Bonferroni gives $0\le I_j\le U_j$ and $U_j-I_j\le\Delta_j$. With $I_a$ the indicator of a large event, the full success indicator is at least
+\[
+ F=\prod_j U_j-\sum_j\Delta_j\prod_{h\ne j} U_h
+       -\sum_{a\ {\rm large}} I_a\prod_j U_j.
+\]
+This follows by telescoping $\prod_j U_j-\prod_j I_j$ and using the union bound. Interpret the polynomial on units and extend by zero elsewhere, including its constant monomial.
+
+Every event probability is at most $1/2$, so
+$\mathbb E U_j\ge\mathbb E I_j\ge e^{-2\mu_j}\ge e^{-8k}$.
+Independence gives
+\[
+ \mathbb E\Delta_j\le\mu_j^{r_j}/r_j!\le(e/8)^{r_j},
+ \qquad \sum_j\frac{\mathbb E\Delta_j}{\mathbb E U_j}
+ \le\frac{e^{8k}(e/8)^{32k}}{1-(e/8)^2}<\frac1{100}.
+\]
+The large event probabilities sum to at most $b/y<1/(8\log2)$. Using independence between disjoint event collections, we conclude
+\[
+ \mathbb E F\ge\tfrac34\prod_j\mathbb E U_j\ge\tfrac34 D,\qquad
+ D\ge(1-b/y)e^{-8kJ}\ge\tfrac12 y^{-16k}.
+\]
+
+After expanding $F$ count intersection indicators with absolute multiplicity. Since block $j$ has at most $kY_j$ events, either $U_j$ or $\Delta_j$ costs at most
+\[
+ \sum_{s\le r_j}\binom{\lfloor kY_j\rfloor}{s}
+ \le Y_j^{r_j}(1+1/Y_j)^{\lfloor kY_j\rfloor}\le e^k Y_j^{r_j}.
+\]
+As $\sum_{j\ge0}r_j 2^{-j}=64k+4$ and $1+J+b\le y^2$, the total is at most $(1+J+b)e^{kJ}y^{64k+4}\le y^{72k}$. Lemma~\ref{lem:smooth} applied termwise to $F$ gives total error divided by $xD$ at most
+\[
+ 10^{10}y^{72k}x^{-1/4}\log(2Q)\cdot2y^{16k}
+ \le\tfrac{10^{10}}4\,y^{1-12k}\le\frac{10^{10}}{4\cdot16^{11}}<\tfrac14.
+\]
+The successful weighted count is therefore at least $xD/2$. Each prime contributes at most $(35/16)\log(2x)$ and the endpoint weights vanish. Finally, generation modulo $p^2$ implies generation at every level for odd $p$ by the valuation argument in Theorem~\ref{thm:lift}. For $p=2$ this gives generation modulo 2 and 4.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dependent}(3)]
+Delete repetitions to obtain $\mathcal P$ and put $M=\max q_i$. As $Q\le M^{2n}$ and $k\le n$, Theorem~\ref{thm:uniform} supplies a prime $g\ll_n(\log(2M))^{400n}$. For fixed $n$ this is eventually smaller than $M^{1/n}\le(q_1\cdots q_n)^{1/n}$.
+\end{proof}
+
+\section{Verification and reproduction}\label{sec:verification}
+Theorem~\ref{thm:elementary}(1), with sharpness at 31 and 199, is proved in \texttt{slop/SunTriangles.lean}. The files \texttt{slop/Reciprocal.lean} and \texttt{slop/RationalLifts.lean} prove the local lifting results of Section~\ref{sec:lifts}. In particular, \texttt{signed\_lifts} starts with a given primitive residue $x$ for which $x+\varepsilon/x$ is primitive and supplies at least $p-2$ successful lifts. The existence of $x$ in Theorem~\ref{thm:elementary}(2) comes from \cite[Corollary 2]{COST} in the paper proof. The Lean files use no external existence hypothesis or added axioms. The analytic estimates and the finite searches are separate mathematical and computational arguments.
+
+From this topic directory run
+\begin{center}
+\verb|nice -n 15 uv run --frozen python -I code/verify.py --full|
+\end{center}
+to reproduce the finite verifications. The input data and expected outputs are documented in \texttt{code/README.md}. See \texttt{code/area.csv} and \texttt{code/product.csv} for the range counts. The small-prime tests also give the following exact exception lists in the unrestricted prime ranges, using GRH for the two primitive triangle quantities.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Assertion & Exceptional primes\\\midrule
+Primitive side product, Conjecture 4.2(ii) & $2,3,5,7,13,31$\\
+Primitive area, Conjecture 4.3(i) & $2,3,5,7$\\
+Primitive $g,g+g^{-1}$ at all levels & $2,3,5,7,13$\\
+Primitive $g,g-g^{-1}$ at all levels & $2,3,5,13,61$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the last two rows failure already occurs at the first level. The side-product condition already holds at 11.
+
+\begin{thebibliography}{99}
+\bibitem{COST}
+S.~D. Cohen, T.~Oliveira e Silva, N.~Sutherland and T.~Trudgian,
+\emph{Linear combinations of primitive elements of a finite field},
+\href{https://arxiv.org/abs/1711.06392}{arXiv:1711.06392} (2018).
+\bibitem{EFMR}
+S.~Eliahou, J.~Fromentin, V.~Marion-Poty and D.~Robilliard,
+\emph{Are monochromatic Pythagorean triples unavoidable under morphic colorings?},
+\href{https://arxiv.org/abs/1605.00859}{arXiv:1605.00859} (2017).
+\bibitem{LLS}
+Y.~Lamzouri, X.~Li and K.~Soundararajan,
+\emph{Conditional bounds for the least quadratic non-residue and related problems},
+\href{https://arxiv.org/abs/1309.3595}{arXiv:1309.3595v3} (2016).
+\bibitem{MTT}
+K.~McGown, E.~Trevi\~no and T.~Trudgian,
+\emph{Resolving Grosswald's conjecture on GRH},
+\href{https://arxiv.org/abs/1508.05182}{arXiv:1508.05182} (2015).
+\bibitem{OA}
+OpenAI, \emph{The extended Riemann hypothesis},
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean}{Dirichlet GRH statement at revision \texttt{0a7d702}} (2026).
+\bibitem{Pollack}
+P.~Pollack, \emph{Not Always Buried Deep}, Amer. Math. Soc., 2009,
+\href{https://www.pollack-math.net/NABDofficial.pdf}{Chapter 2}.
+\bibitem{Shoup}
+V.~Shoup, \emph{Searching for primitive roots in finite fields},
+\href{https://www.shoup.net/papers/primroots.pdf}{Math. Comp. \textbf{58}} (1992), 369--380.
+\bibitem{Sun}
+Z.-W. Sun, \emph{New observations on primitive roots modulo primes},
+Nanjing Univ. J. Math. Biquarterly \textbf{36} (2019), 108--133,
+\href{https://arxiv.org/abs/1405.0290v5}{arXiv:1405.0290v5}.
+\bibitem{MOcommon}
+Z.-W. Sun, \emph{Common primitive roots modulo several primes},
+\href{https://mathoverflow.net/questions/300694}{MathOverflow 300694} (2018).
+\bibitem{MOsigns}
+Z.-W. Sun, \emph{Pythagorean triples and quadratic residues modulo primes},
+\href{https://mathoverflow.net/questions/392111}{MathOverflow 392111} (2021).
+\bibitem{Vander}
+S.~Vandervelde, \emph{On rational cubic residues},
+\href{https://myslu.stlawu.edu/~svanderv/ratcubicres.pdf}{Theorem 1}.
+\bibitem{WN}
+H.-L. Wu and H.-X. Ni,
+\emph{On the Burgess bound and Pythagorean triples involving primitive roots},
+\href{https://arxiv.org/abs/2608.04391}{arXiv:2608.04391} (2026).
+\end{thebibliography}
+\end{document}

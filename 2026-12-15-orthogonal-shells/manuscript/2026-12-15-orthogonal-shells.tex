@@ -1,0 +1,328 @@
+% Compile twice with pdfLaTeX. The references are included below.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,oneside,reqno]{amsart}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[a4paper,textwidth=157mm,textheight=238mm,headheight=15pt,headsep=7mm,centering]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{xcolor}
+\definecolor{linkink}{RGB}{22,61,92}
+\usepackage[colorlinks,linkcolor=linkink,citecolor=linkink,urlcolor=linkink,bookmarksnumbered]{hyperref}
+\hypersetup{pdfauthor={cafeai},pdftitle={Orthogonal exponentials on spherical shells in odd dimensions},pdfsubject={Fourier analysis and algebraic independence}}
+\setlength{\emergencystretch}{1.8em}
+\setcounter{tocdepth}{1}
+\raggedbottom
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\overline{\mathbb Q}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\rad}{\operatorname{rad}}
+\title[Orthogonal exponentials on spherical shells]{Orthogonal exponentials on spherical shells\\ in odd dimensions}
+\author[cafeai]{\NoCaseChange{cafeai}}
+\date{December 15, 2026}
+% Move the fixed writing date from the AMS footnote to the byline.
+\makeatletter
+\let\paperdate\@date
+\let\@date\@empty
+\dedicatory{\normalfont\small\paperdate}
+\makeatother
+\thanks{AI-assisted research draft for review. The upper bounds and the algebraic independence assertions assume complex Schanuel. The lower bounds and the explicit example do not use this assumption.}
+\subjclass[2020]{Primary 42B10, Secondary 11J85, 52C35}
+\keywords{orthogonal exponentials, spherical shells, Bessel zeros, Schanuel's conjecture, distance sets}
+
+\begin{document}
+\begin{abstract}
+For Lebesgue measure on a spherical shell in odd dimension $d\ge3$, we study the size of an orthogonal family of exponentials. Assuming complex Schanuel, we prove the sharp bound $d+1$ whenever the inner-to-outer radius ratio is algebraic. The ratios admitting more than $d+1$ frequencies form a countable dense set of transcendental numbers. The density assertion holds unconditionally. In fact, for any prescribed irrational $b>1$, a dense set of ratios admits a scaled copy of every two-distance configuration with distance ratio $b$ in $\R^d$. Taking $b=\sqrt2$ gives $\binom{d+1}{2}$ frequencies. For rational shells the upper bound follows from joint algebraic independence of the nonlattice radial zeros across all odd dimensions.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Fix $d=2m+1\ge3$. For $0\le a<1$ put
+\[
+ \Omega_a=\{u\in\R^d:a<|u|<1\}.
+\]
+A finite set $\Lambda\subset\R^d$ is \emph{orthogonal} for $\Omega_a$ if
+$\{e^{\ii\lambda\cdot u}:\lambda\in\Lambda\}$ is orthogonal in
+$L^2(\Omega_a,du)$. Let $M_d(a)$ be the supremum of the cardinalities of such sets. Translation and scaling of a shell do not change the supremum.
+
+Fuglede \cite{Fuglede} studied the cardinality problem for the ball. Binyamini, Kiro, Kozma and Pila \cite[Propositions 8.2 and 8.3]{BKKP} deduce the odd-dimensional ball bound from the following transcendence statement. We use it as an explicit hypothesis and follow the same normalization of the complex exponential.
+
+\medskip
+\noindent\textbf{Hypothesis SC.}
+If $z_1,\ldots,z_n\in\C$ are linearly independent over $\Q$, then
+\[
+ \operatorname{trdeg}_{\Q}\Q(z_1,\ldots,z_n,e^{z_1},\ldots,e^{z_n})\ge n .
+\]
+
+\begin{theorem}\label{thm:main}
+Assume SC. For every algebraic $a\in[0,1)$ we have $M_d(a)=d+1$.
+The set
+\[
+ \mathcal E_d=\{a\in(0,1):M_d(a)>d+1\}
+\]
+is countable, dense, and consists entirely of transcendental numbers.
+For any fixed $H>0$, only finitely many ratios admit $d+2$ orthogonal frequencies of diameter at most $H$.
+\end{theorem}
+
+\begin{theorem}\label{thm:dense}
+For every $a\in[0,1)$ one has $M_d(a)\ge d+1$. Fix an irrational $b>1$. For a dense set of $a\in(0,1)$ there is a scale $s>0$ such that every finite point set in $\R^d$ with distances in $\{1,b\}$ becomes orthogonal for $\Omega_a$ after scaling by $s$. In particular $M_d(a)\ge\binom{d+1}{2}$ for a dense set of $a$.
+\end{theorem}
+
+Theorem~\ref{thm:dense} requires no transcendence hypothesis. We prove it first. For the upper bound the distinction between rational and irrational algebraic $a$ is essential to our argument. In the rational case there is one exponential coordinate for each zero. Some of these coordinates can even be roots of unity. In the irrational case we must retain an algebraic curve relating two exponential coordinates. The two branches of this curve at infinity will distinguish a rational function identity from an equality at a single zero.
+
+\section{Radial zeros and the lower bounds}\label{sec:radial}
+Write
+\[
+ P_m(z)=\sum_{j=0}^m\frac{(2m-j)!(-z)^j}{2^{m-j}(m-j)!\,j!},
+ \qquad G_m(t)=\operatorname{Im}\big(P_m(\ii t)e^{\ii t}\big).
+\]
+The subscript $m$ will be suppressed when the dimension is fixed.
+
+\begin{lemma}\label{lem:fourier}
+Two distinct frequencies at distance $x$ are orthogonal if and only if $G(x)=G(ax)$, or equivalently
+\begin{equation}\label{eq:fourier}
+ P(\ii x)e^{\ii x}-P(-\ii x)e^{-\ii x}
+ =P(\ii ax)e^{\ii ax}-P(-\ii ax)e^{-\ii ax}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Slice the two balls perpendicular to the difference vector. Apart from a fixed volume factor, their contributions are the integrals
+\[
+ I_R(x)=\int_{-R}^R (R^2-u^2)^m e^{\ii xu}\,du,\qquad R=1,a.
+\]
+At the right endpoint expand the integrand polynomial as
+$(-1)^m(u-R)^m(2R+u-R)^m$. Integration by parts through derivative order $2m$, with the left endpoint obtained by reflection, gives
+\[
+ (\ii x)^{2m+1} I_R(x)=(-1)^m 2^m m!
+ \big(P(\ii R x)e^{\ii Rx}-P(-\ii R x)e^{-\ii Rx}\big).
+\]
+The formula at $R=0$ follows by continuity. Subtract the two contributions.
+\end{proof}
+
+Let $\mathcal Z_{m,a}$ denote the positive solutions of \eqref{eq:fourier}. With $\phi=-m\pi/2$,
+\begin{equation}\label{eq:lead}
+ G(t)=t^m\sin(t+\phi)+O_m(t^{m-1}),\qquad t\ge1 .
+\end{equation}
+The derivative of the remainder has the same bound. The leading outer oscillation has amplitude one after division by $t^m$, and the leading inner oscillation has amplitude $a^m<1$. Thus the difference changes sign between successive sufficiently large extrema of $\sin(t+\phi)$. A regular simplex with side length any positive zero gives $d+1$ orthogonal frequencies.
+
+\begin{proof}[Proof of the density assertion in Theorem~\ref{thm:dense}]
+Fix $0<c<1$. We seek $z>u>0$ with
+\begin{equation}\label{eq:double}
+ G(z)=G(u),\qquad G(bz)=G(bu),\qquad u/z\longrightarrow c.
+\end{equation}
+Then $z,bz\in\mathcal Z_{m,u/z}$. Choose sequences $Z,U\to\infty$ with $U/Z\to c$ and the following phase limits modulo $2\pi$,
+\[
+ (Z+\phi,bZ+\phi)\to(0,\arcsin(c^m)),\qquad
+ (U+\phi,bU+\phi)\to(0,\pi/2).
+\]
+To make the choices independently, note that every forward orbit of the flow $t\mapsto(t,bt)$ is dense on the two-torus by irrationality of $b$. For a fixed open target its backwards translates by positive times cover the torus. Compactness gives a finite subcover and hence a uniform bound on the waiting time. For targets of radius $1/j$, let $L_j$ bound the two waiting times. Start the searches at $T_j$ and $cT_j$ respectively, where $T_j\ge j(1+L_j)$.
+
+Substitute $z=Z+s,u=U+t$ into the differences in \eqref{eq:double}. Divide by $Z^m$ and $(bZ)^m$, respectively. By \eqref{eq:lead} the resulting maps $F_j$ converge in $C^1$ on a fixed small disk about $(0,0)$ to
+\[
+ (s,t)\longmapsto\big(
+ \sin s-c^m\sin t,\;
+ \sin(\arcsin(c^m)+bs)-c^m\sin(\pi/2+bt)\big).
+\]
+The limit vanishes at zero with Jacobian determinant $bc^m\sqrt{1-c^{2m}}>0$.
+Write $A$ for the inverse limiting derivative there. On a sufficiently small closed disk the maps $v\mapsto v-A F_j(v)$ have derivative norm less than $1/2$ for all large $j$. Their values at the origin tend to zero, so they map this disk into itself. Fixed points supply the desired zeros. The bounded perturbations preserve $u/z\to c$.
+
+For $b=\sqrt2$ take $(e_j+e_k)/\sqrt2$ for $1\le j<k\le d+1$ in $\R^{d+1}$. These points lie in a hyperplane isometric to $\R^d$. Two of them are at distance one or $\sqrt2$ according as their index pairs intersect or are disjoint.
+\end{proof}
+
+\begin{example}\label{ex:octa}
+In dimension three there is a ratio $9/20<a<1/2$ supporting the six vertices of an octahedron. Here $G(t)=\sin t-t\cos t$. Put $F(a,x)=G(x)-G(ax)$, $L=9/20$, $U=1/2$.
+On $[L,U]\times[7.9,8.1]$, $F$ increases strictly in both variables since $\sin x>0>\sin(ax)$. The following bounds suffice.
+\[
+\begin{array}{c|rrr}
+ & F(a,7.9)&F(a,8)&F(a,8.1)\\ \hline
+ a=L & & <-0.1 & >0.1\\
+ a=U & <-0.1 & >0.1 &
+\end{array}
+\quad
+\begin{array}{c|r}
+ & F(a,8\sqrt2)\\ \hline
+ a=L & <-0.1\\
+ a=U & >0.1
+\end{array}
+\]
+The unique continuous root $x(a)$ crosses 8 from above. As $\sin(\sqrt2 x)<-1/4$ throughout this interval, $F(a,\sqrt2 x)$ decreases strictly in $x$. The second table gives opposite signs at the endpoints along the first root curve. Apply the intermediate value theorem.
+
+For exact checks of the inequalities use the Taylor polynomials through degree 80, with error at most $12^{81}/81!$ per trigonometric evaluation. Bound sine on each interval by its midpoint value plus or minus the half-length. One may bracket $\sqrt2$ by consecutive multiples of $10^{-20}$ by squaring. The script \texttt{code/shell\_check.py} implements these rational bounds.
+\end{example}
+
+\section{Rational shells and a common set of zeros}\label{sec:rational}
+For all remaining sections assume SC. Algebraic independence over $\Q$ and over $\A$ are equivalent. We use places of algebraic function fields in one variable over algebraically closed constant fields $K$. The usual places at zero and infinity of $K(w)$ extend to any finite extension. The residue fields are then still $K$. In particular, if a polynomial over a valuation ring has unit leading coefficient, every root is integral at every place above it.
+
+The Bessel polynomials $y_m$ are irreducible over $\Q$ by Filaseta and Trifonov \cite{FT}, and
+$P_m(z)=(-z)^m y_m(-1/z)$. Thus $P_m$ is irreducible, its roots are nonzero and it has no common root with the nonproportional polynomial $P_m(-z)$. We record a consequence across orders. If $\rho,\sigma$ are roots of $P_m,P_n$ respectively with $\sigma/\rho$ positive rational, then $\Q(\rho)=\Q(\sigma)$ implies $m=n$. A Galois automorphism of the splitting field sending $\rho$ to $\sigma$ has finite order, so the positive rational factor must be one.
+
+Write $a=A/B$ in lowest terms with $0\le A<B$, allowing $0/1$. With $w=e^{\ii x/B}$ define
+\[
+ F_{m,a}(X,W)=P_m(\ii X)W^B-P_m(-\ii X)W^{-B}
+          -P_m(\ii aX)W^A+P_m(-\ii aX)W^{-A}.
+\]
+At $x\in\mathcal Z_{m,a}$ we have $F_{m,a}(x,w)=0$. If $x$ were algebraic, SC would make $w$ transcendental. Both extreme coefficients would then vanish, which is impossible. Consequently $x$ is transcendental, and $w$ is algebraic over $\A(x)$.
+
+\begin{lemma}\label{lem:lattice}
+The zeros for which $w$ is algebraic occur only when $m=1$ and $a>0$. In that case they are precisely the odd multiples of $\pi/2$ for which $\sin x=\sin(ax)=\pm1$, with matching signs.
+\end{lemma}
+\begin{proof}
+If $w$ is algebraic, every coefficient in $X$ must vanish. The first two give
+$\sin x=\sin(ax)$ and $\cos x=a\cos(ax)$. Thus the cosines vanish since $a<1$, excluding $a=0$. For $m\ge2$ the next coefficient forces $\sin x=a^2\sin(ax)$, impossible. Conversely the two conditions suffice for $m=1$, and $w$ is then a root of unity.
+\end{proof}
+
+Call these \emph{lattice zeros}. They occur, for instance, at $a=1/5$ and $x=5\pi/2$. The definition is consistent on the union of all rational shells since algebraicity of $e^{\ii x/B}$ is equivalent to algebraicity of $e^{\ii x}$.
+
+\begin{theorem}\label{thm:joint}
+Let $\mathcal Z$ be the union of all $\mathcal Z_{m,a}$ for $m\ge1$ and rational $a\in[0,1)$, with the lattice zeros removed. The set $\mathcal Z\cup\{\pi\}$ is algebraically independent.
+\end{theorem}
+\begin{proof}
+Take any finite list of distinct zeros from $\mathcal Z$, and assign one witness $(m_j,A_j/B_j)$ to each. Choose a maximal rationally independent sublist starting with $\pi$ and adding $x_1,\ldots,x_b$. By SC applied to $\ii\pi,\ii x_j/B_j$ this sublist is algebraically independent, since each $w_j=e^{\ii x_j/B_j}$ is algebraic over its associated coordinate.
+
+Suppose an omitted zero $y$ of order $m_*$ and denominator $B_*$ satisfies $Ny=c_0\pi+\sum c_jx_j$, with $N>0$ and all coefficients integral. Some $c_j$ is nonzero, or $w_*=e^{\ii y/B_*}$ is algebraic. Clearing exponents gives
+\[
+ w_*^{NB_*}=(-1)^{c_0}\prod_j w_j^{c_j B_j}.
+\]
+Fix such a $j$. Take as constants the algebraic closure in $\C$ of the field generated over $\A$ by $\pi$ and all other chosen basis coordinates and their exponentials. Then $x_j$ is transcendental over the constants. The polynomial $F_{m_j,a_j}(X,w_j)$ is nonzero since $w_j$ is transcendental over $\A$ and its extreme Laurent coefficients are nonzero polynomials. Hence $x_j$ is algebraic over the field of $w_j$ and $w_j$ must be transcendental over the constants.
+
+Use the place $w_j=\infty$ if $c_j>0$ and $w_j=0$ otherwise, extending it to include $x_j$ and $w_*$. The latter has a pole by the displayed monomial relation. Divide $F_{m_j,a_j}$ by the dominant Laurent power. The reduced polynomial is $P_{m_j}(\ii X)$ or $-P_{m_j}(-\ii X)$, respectively. Its degree is still $m_j$, so $x_j$ is integral with residue $\xi$ satisfying $P_{m_j}(\pm\ii\xi)=0$. The same argument at $w_*$ gives a residue $\eta$ of $y$ with $P_{m_*}(\ii\eta)=0$.
+
+The two residues are algebraic numbers. Taking residues in the linear relation forces $c_0$ and all $c_l$ for $l\ne j$ to vanish, by algebraic independence. Now $y=(c_j/N)x_j$ forces $c_j>0$. The roots $\ii\eta,\ii\xi$ of the two Bessel polynomials have positive rational ratio $c_j/N$. By the observation on irreducibility this is one, contradicting distinctness.
+\end{proof}
+
+\section{Irrational algebraic ratios}\label{sec:irr}
+Now fix an irrational algebraic $a\in(0,1)$. Write $L=\Q(a)$, $h=[L:\Q]\ge2$. Keep $m$ fixed.
+
+\begin{theorem}\label{thm:irr}
+Under SC the set $\mathcal Z_{m,a}$ is algebraically independent.
+\end{theorem}
+\begin{proof}
+If a positive zero $x$ were algebraic, SC applied to $\ii x,\ii ax$ would make their exponentials algebraically independent. This contradicts the nonzero Laurent relation \eqref{eq:fourier}, since $P(\ii x)$ and $P(-\ii x)$ cannot both vanish.
+
+Choose a maximal $L$-linearly independent sublist $x_1,\ldots,x_b$ of a finite list of distinct positive zeros. Put
+\[
+ W_{jk}=\exp(\ii a^k x_j)\quad (0\le k<h),\qquad w_j=W_{j0},\quad v_j=W_{j1}.
+\]
+The $hb$ arguments are rationally independent by the power basis of $L$. Each $v_j$ is algebraic over $\A(x_j,w_j)$ by \eqref{eq:fourier}. Applying SC gives joint algebraic independence of the following $hb$ quantities,
+\begin{equation}\label{eq:basis}
+ x_j,\quad w_j,\quad W_{jk}\quad (2\le k<h),\qquad 1\le j\le b .
+\end{equation}
+Suppose an omitted zero is $y=\sum_l c_l x_l$, $c_l\in L$. Write $w=e^{\ii y},v=e^{\ii ay}$. For a common denominator $N>0$,
+\[
+ w^N=\prod_{l,k}W_{lk}^{u_{lk}},\quad v^N=\prod_{l,k}W_{lk}^{u'_{lk}},\qquad
+ Nc_l=\sum_k u_{lk}a^k,\quad Nac_l=\sum_k u'_{lk}a^k ,
+\]
+with integral exponents.
+
+\emph{Eliminating the higher coordinates.}
+Fix $W_{lk}$ with $k\ge2$ and use the algebraic closure of the field generated by the other entries of \eqref{eq:basis} as constants. It includes $y$ and all the $v_j$. Extend the place at infinity in the free variable $W_{lk}$ to include $w,v$. If either exponent is nonzero, cancellation of the highest pole in \eqref{eq:fourier} at $y$ forces both exponents to be nonzero with equal absolute values. Then $w/v$ or $wv$ belongs to the constant field, since its $N$th power does. Consequently the two leading terms cancel identically, as their ratio is constant, and the two remaining terms cancel as well. Multiplication of the two equalities gives
+\begin{equation}\label{eq:impossible}
+ P(\ii y)P(-\ii y)=P(\ii ay)P(-\ii ay).
+\end{equation}
+The difference is a nonzero polynomial in $y$ with algebraic coefficients, by comparison of the leading terms. This is impossible. Hence only the coordinates of indices 0 and 1 occur.
+
+\emph{Two places at infinity.}
+Choose $j$ with $c_j\ne0$. Write $(u,t),(u',t')$ for the two pairs of exponents on $w_j,v_j$. Set
+\[
+ A=P(\ii x_j),\quad B=P(-\ii x_j),\quad C=P(\ii ax_j),\quad D=P(-\ii ax_j).
+\]
+Take for $K$ the algebraic closure of the field generated by all entries of \eqref{eq:basis} other than $w_j$. Over $K(w_j)$ the quadratic
+\[
+ C v_j^2-(A w_j-B/w_j)v_j-D=0
+\]
+is irreducible. In fact, multiplying its discriminant by $w_j^2$ gives
+$A^2 w_j^4+(4CD-2AB)w_j^2+B^2$. As a quadratic in $w_j^2$ this has discriminant $16CD(CD-AB)\ne0$ by transcendence of $x_j$ and the leading coefficient comparison in \eqref{eq:impossible}. Its roots are nonzero. The quartic therefore has four simple roots, so the original discriminant is nonsquare.
+
+The quadratic formula, expanded at infinity, now gives two places of the same function field. Their leading terms are
+\[
+ v_j\sim H_\delta w_j^\delta,\qquad
+ \delta=\pm1,\qquad H_+=A/C,\quad H_-=-D/A .
+\]
+Indeed the branch with a pole starts with $A w_j/C$ and the product of the roots is $-D/C$. Since $(u,t)\ne(0,0)$, choose $\delta$ with $u+\delta t\ne0$ and extend this place to the field containing $w,v$. Cancellation of the highest pole in \eqref{eq:fourier} again forces $|u+\delta t|=|u'+\delta t'|$. Set
+$e=\operatorname{sgn}(u+\delta t)$ and $f=\operatorname{sgn}(u'+\delta t')$. The leading terms are $eP(\ii e y)w^e$ and $fP(\ii f a y)v^f$ on the two sides. Computing the residue of $(w^e/v^f)^N$ in the two ways gives
+\begin{equation}\label{eq:identity}
+ \left(\frac{fP(\ii f a y)}{eP(\ii e y)}\right)^N=K_0 H_\delta^{et-ft'},
+\end{equation}
+where $K_0$ is a nonzero Laurent monomial in $w_l,v_l$ for $l\ne j$.
+
+\emph{Finite zeros and poles.}
+Both sides of \eqref{eq:identity} lie in $K'(x_j)$ with
+$K'=\A(x_l,w_l,v_l:l\ne j)$. By \eqref{eq:basis} and the individual quadratic equations, $x_j$ is transcendental over $K'$. Thus \eqref{eq:identity} is an identity of rational functions in $x_j$.
+
+Let $R$ be the largest modulus of a root of $P$. In each of the rational functions $H_\delta(X)$ and $P(\ii f aY)/P(\ii eY)$ the largest modulus among finite zeros and poles equals $R/a$. The scaled factor has a root at that modulus and the unscaled factor has none there. Both functions are nonconstant, so $et-ft'\ne0$. Put $S=\sum_{l\ne j}c_lx_l$. A finite zero or pole on the left of \eqref{eq:identity} as a function of $x_j$ has the form $(\alpha-S)/c_j$ with $\alpha$ algebraic. The corresponding points on the right are all algebraic, so $S$ is algebraic. Independence forces all the other $c_l$ to vanish. Now the largest moduli on the two sides are $R/(a|c_j|)$ and $R/a$, giving $|c_j|=1$. Positivity yields $y=x_j$, a contradiction.
+\end{proof}
+
+\section{The distance determinant and the exceptional set}
+\begin{lemma}\label{lem:det}
+Let $d$ be odd. Suppose the distances between distinct points of a set in $\R^d$ are all, after a common scaling, either odd positive integers or members of an algebraically independent set. Then there are at most $d+1$ points.
+\end{lemma}
+\begin{proof}
+Take $d+2$ points, write $D$ for the matrix of squared distances and put
+\[
+ C=\begin{pmatrix}0&\mathbf1^{\mathsf T}\\ \mathbf1&D\end{pmatrix}.
+\]
+Affine dependence implies $\det C=0$. Indeed if $\sum_i t_i=0$, $\sum_i t_i P_i=0$ for a nonzero vector $t$ and the points $P_i$, then $Dt$ is constant, which gives a null vector of $C$.
+
+Treat each distinct free distance as one variable at all its occurrences. Set these variables to one and reduce modulo two. The resulting matrix is $I+J$, with $J$ all ones and $d+3$ even. Since $J^2=0$ in characteristic two, $(I+J)^2=I$. Thus the determinant is a nonzero integer polynomial. It cannot vanish at the algebraically independent distances, including the case of no free variables.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For irrational algebraic $a$ apply Theorem~\ref{thm:irr} and Lemma~\ref{lem:det}. In the rational case divide all distances by $\pi/2$. The lattice zeros become odd integers by Lemma~\ref{lem:lattice}. The other distances remain algebraically independent by Theorem~\ref{thm:joint}, since multiplying a putative polynomial relation by a sufficiently large power of $\pi$ would yield a nonzero polynomial relation involving $\pi$. Lemma~\ref{lem:det} applies again. The simplex construction proves equality.
+
+For a fixed $H>0$, translate one frequency to zero and bound all pairwise distances by $H$. The set of ratios admitting $d+2$ such frequencies is definable with parameters in the o-minimal structure $\R_{\rm an}$ of restricted real analytic functions \cite{vdD}. In fact, introduce positive distance variables by their squared equations, impose \eqref{eq:fourier} on each and project onto the ratio variable. The sine and cosine arguments lie in $[-H,H]$. By o-minimality this subset of $(0,1)$ is a finite union of points and intervals. It contains no rational points, hence is finite. Taking the union over positive integral $H$ proves countability. The algebraic case excludes every algebraic ratio, and Theorem~\ref{thm:dense} gives density.
+\end{proof}
+
+\begin{corollary}
+Under SC, in any odd ambient dimension $d\ge3$, a point set has at most $d+1$ elements if each positive distance belongs to some $\mathcal Z_{m,a}$ with $m\ge1$ and $a$ rational. Both $m$ and $a$ may vary with the pair.
+\end{corollary}
+\begin{proof}
+The rational case of the preceding proof uses only the joint assertion of Theorem~\ref{thm:joint}. All outer radii are fixed at one.
+\end{proof}
+
+\section*{Verification and scope}
+The proofs use SC only from Section~\ref{sec:rational} onward. The precise transcendence-degree hypothesis is also the statement of \texttt{OAI.NumberTheory.Transcendence.schanuel} in \cite{SC}. The present paper is a mathematical argument conditional on that statement. To reproduce Example~\ref{ex:octa}, run the following command from this topic directory.
+\begin{center}
+\verb|nice -n 15 uv run --frozen python -I code/shell_check.py|
+\end{center}
+Neither that computation nor the theorem for the ball decides the analogous question for the planar disk.
+
+\begin{thebibliography}{9}
+\bibitem{BKKP}
+G.~Binyamini, A.~Kiro, G.~Kozma and J.~Pila,
+\emph{Counting Bessel zeros and applications},
+\href{https://arxiv.org/abs/2610.28477}{arXiv:2610.28477} (2026).
+
+\bibitem{FT}
+M.~Filaseta and O.~Trifonov,
+\emph{The irreducibility of the Bessel polynomials},
+J.~Reine Angew. Math. \textbf{550} (2002), \href{https://people.math.sc.edu/filaseta/trifmaterial/papers/besselconj.pdf}{author manuscript}.
+
+\bibitem{Fuglede}
+B.~Fuglede, \emph{Orthogonal exponentials on the ball},
+Expo. Math. \textbf{19} (2001), 267--272.
+
+\bibitem{SC}
+OpenAI, \emph{Schanuel's conjecture},
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Schanuel.lean}{Lean source at revision \texttt{0a7d702}} (2026).
+
+\bibitem{vdD}
+L.~van den Dries,
+\emph{A generalization of the Tarski--Seidenberg theorem, and some nondefinability results},
+Bull. Amer. Math. Soc. \textbf{15} (1986), 189--193. DOI \texttt{10.1090/S0273-0979-1986-15468-6}.
+\end{thebibliography}
+\end{document}

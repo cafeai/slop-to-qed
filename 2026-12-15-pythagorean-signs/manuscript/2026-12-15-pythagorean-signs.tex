@@ -1,0 +1,485 @@
+% Compile twice with pdfLaTeX from this directory. The finite casework
+% is in finite.tex and the exact arithmetic programs are in ../code/.
+% This paper has no EPS graphics and requires no external conversion.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,oneside,reqno]{amsart}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[a4paper,textwidth=157mm,textheight=238mm,headheight=15pt,headsep=7mm,centering]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{xcolor}
+\definecolor{linkink}{RGB}{22,61,92}
+\usepackage[colorlinks,linkcolor=linkink,citecolor=linkink,urlcolor=linkink,bookmarksnumbered]{hyperref}
+\hypersetup{pdfauthor={cafeai},pdftitle={Prescribing Legendre symbols on integer Pythagorean triples},pdfsubject={Quadratic residues, character sums and integer triangles}}
+\setlength{\emergencystretch}{1.8em}
+\setcounter{tocdepth}{1}
+\raggedbottom
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\family}{\mathcal M}
+\title[Legendre symbols on Pythagorean triples]{Prescribing Legendre symbols on integer Pythagorean triples}
+\author[cafeai]{\NoCaseChange{cafeai}}
+\date{December 15, 2026}
+% Move the fixed writing date from the AMS footnote to the byline.
+\makeatletter
+\let\paperdate\@date
+\let\@date\@empty
+\dedicatory{\normalfont\small\paperdate}
+\makeatother
+\thanks{AI-assisted research draft for review. The proofs include finite computations.
+The accompanying code provides independently checkable certificates.}
+\subjclass[2020]{Primary 11D09, Secondary 11L40, 11Y50}
+\keywords{Pythagorean triples, quadratic residues, complete character sums, rational slopes}
+
+\begin{document}
+\begin{abstract}
+We classify the odd primes for which a positive integer right triangle
+with hypotenuse below the prime can realize a prescribed pattern of
+Legendre symbols containing at least one negative sign. All seven
+such patterns occur for every prime above 71, and the cutoff is sharp.
+For the quantitative results we allow all eight patterns.
+For $p\ge 3\cdot10^{12}$ each pattern occurs on
+more than $p/10^6$ pairwise nonproportional ordered triples. We lift a set of
+slopes to small coprime pairs and apply a second moment estimate over the full
+projective parameter, using a finite family of integral linear changes of
+variables. A separate calculation treats the remaining primes. We also
+obtain more than $p/10^{13}$ primitive triangles per pattern for
+$p\ge10^{27}$ by an argument independent of both finite computations.
+\end{abstract}
+\maketitle
+
+\section{Statement and background}
+Let $p$ be an odd prime and let $\chi$ be its quadratic character, with
+$\chi(0)=0$. A triangle is an ordered triple of positive integers $(A,B,C)$
+such that
+\begin{equation}\label{eq:triangle}
+ A^2+B^2=C^2,\qquad C<p .
+\end{equation}
+We prescribe $\big(\chi(A),\chi(B),\chi(C)\big)$. The order of the legs
+matters when their signs differ, and there is no coprimality requirement.
+
+\begin{theorem}\label{thm:main}
+Fix an ordered sign pattern containing at least one negative sign.
+A triangle satisfying~\eqref{eq:triangle} realizes that pattern precisely
+when $p$ is outside its row of the following table. Interchanging
+the first two signs leaves the list unchanged.
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+Signs & Exceptional odd primes\\
+\midrule
+$({+},{+},{-})$ & $3,5,7,11,17,19,29,31$\\
+$({+},{-},{+})$ & $3,5,7,11,13$\\
+$({+},{-},{-})$ & $3,5,11,13$\\
+$({-},{-},{+})$ & $3,5,7,11,23,29,31,67,71$\\
+$({-},{-},{-})$ & $3,5,7,13,17,19,23,31,41,43,47$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+Thus all seven patterns occur for every prime $p>71$, while $(-,-,+)$
+fails at 71. This proves the assertions for $(-,-,-)$, $(+,+,-)$ and
+$(-,-,+)$ in Sun's questions~\cite{SunMO,SunOEIS}. The first question
+has an earlier Lean proof~\cite{Rleshner} and is outside this classification.
+Xi and Zheng \cite{XZ} proved the eight-pattern assertion for all sufficiently
+large primes by a higher-dimensional Burgess bound.
+See also \cite[Conjecture 1.1]{WuNi}. The finite-field problem of counting
+parameters $t\in\FF_p$ giving prescribed symbols of $2t,t^2-1,t^2+1$
+differs from~\eqref{eq:triangle}. For the two uniform sign patterns
+Li and Wang \cite{LiWang} give explicit finite-field counts. Recovering
+integer triangles requires simultaneous positivity and size control, particularly
+for $p\equiv3\pmod4$ where changing the sign of a leg changes its character.
+
+\begin{theorem}\label{thm:large}
+If $p\ge 3\cdot10^{12}$, every one of the eight patterns occurs on more
+than $p/10^6$ pairwise nonproportional ordered triangles.
+\end{theorem}
+
+Theorem~\ref{thm:main} follows from Theorem~\ref{thm:large}
+and Proposition~\ref{prop:finite} below. Section~\ref{sec:primitive} treats the additional requirement that the
+three sides be coprime. We first prove the quantitative
+result. The proof uses the classical Weil bound for one-variable
+multiplicative character sums and a finite calculation with small integer
+matrices. The main idea is to associate many triangles with each small
+rational slope. While these slopes form a small fraction of $\FF_p$,
+the mean square deviation of the triangle count over the full field
+is small enough to control restriction to that fraction.
+
+\section{A set of small slopes}
+Assume throughout the proof of Theorem~\ref{thm:large} that $p\ge3\cdot10^{12}$.
+Set
+\[
+ L=\left\lfloor\sqrt{(p-1)/650}\right\rfloor,\qquad
+ Z=\{x/y\in\FF_p:x,y\in\ZZ_{>0},\ \gcd(x,y)=1,\ x+y\le L\}.
+\]
+Here and below $x/y$ in the field is evaluated using the inverse of $y$.
+
+\begin{lemma}\label{lem:lifts}
+There is exactly one such pair $(x,y)$ over each element of $Z$, and
+$|Z|>465p/10^6$.
+\end{lemma}
+\begin{proof}
+Two pairs over the same slope have determinant divisible by $p$ and
+of absolute value at most $L^2<p$. Thus their rational ratios coincide,
+and the coprimality condition implies equality. By Möbius inversion
+\[
+ |Z|=\sum_{j\le L}\mu(j)\binom{\lfloor L/j\rfloor}{2}.
+\]
+For $t\ge1$ the difference between $t^2/2$ and $\binom{\lfloor t\rfloor}{2}$
+is nonnegative and at most $3t/2$. Using $\sum_{j\ge1}\mu(j)/j^2=6/\pi^2$
+and $\sum_{j>L}j^{-2}\le1/L$, we obtain
+\[
+ |Z|\ge\frac{3L^2}{\pi^2}-\tfrac12 L-\tfrac32 L(1+\log L).
+\]
+We have $L\ge67000$ and $p\le650(L+1)^2\le651L^2$.
+Since $\pi<22/7$, $\log 67000<12$ and $(1+\log t)/t$ decreases for
+$t>1$, the lower bound divided by $p$ is at least
+\[
+ \frac1{651}\left(3(7/22)^2-\frac{40}{2\cdot67000}\right)
+ >\frac{465}{10^6}.\qedhere
+\]
+\end{proof}
+
+Consider integer matrices $M$ with $\det M\ne0$ and $\gcd(a,b,c,d)=1$ of the form
+\[
+ M=\begin{pmatrix}a&b\\ c&d\end{pmatrix},\qquad
+ 0\le c\le a,\quad 0\le d\le b,\quad
+ a^2+c^2\le650,\quad b^2+d^2\le650 .
+\]
+Their entries are at most 25 and $0<|\det M|\le650$.
+Write $r=aX+bY,\ s=cX+dY$ and define three quadratic forms
+\[
+ A_M=(r-s)(r+s),\qquad B_M=2rs,\qquad C_M=r^2+s^2.
+\]
+For the pair $(x,y)$ in Lemma~\ref{lem:lifts}, one has $r(x,y)>s(x,y)>0$
+since equality in either place would make the rows dependent. Moreover,
+\[
+ C_M(x,y)=\|M(x,y)^{\mathsf T}\|^2\le650(x+y)^2\le p-1
+\]
+by the triangle inequality on the columns. Thus the three values
+give a triangle. Their characters agree with the respective characters
+at $(z,1)$ where $z=x/y\in Z$, by homogeneity of degree two.
+In particular no character value vanishes on these inputs.
+
+\section{Products of the quadratic forms}
+For nonempty $I\subseteq\{1,2,3\}$ denote by $F_{M,I}$ the product of
+the indicated members of $(A_M,B_M,C_M)$. For each $M$, the seven
+homogeneous degrees are $2,2,2,4,4,4,6$. Define the \emph{support}
+of such a product to be its set of rational linear factors up to
+scalars, together with the quadratic factor $C_M$ up to scalar when
+present. For instance the product of both legs has the four factors
+$r-s,r+s,r,s$. The coefficient 2 of $B_M$ plays no role here.
+The four lines are distinct. The form $C_M$ is positive definite and
+therefore irreducible over $\QQ$.
+
+\begin{lemma}\label{lem:separation}
+If $F$ and $G$ are two of the products with distinct supports,
+$F(z,1)G(z,1)$ is not a constant times a square over
+$\overline{\FF}_p$.
+\end{lemma}
+\begin{proof}
+The projective zeros of each product are simple modulo $p$. Indeed,
+$M$ is invertible there, and $r,s,r-s,r+s$ give four distinct lines.
+The discriminant of $C_M$ is $-4(\det M)^2\ne0\bmod p$.
+Even across different matrices, a linear factor cannot have a common
+zero with any of the quadratics. A representative of its projective
+zero has integer coordinates bounded in absolute value by 50,
+and the quadratic evaluated there is a positive integer at most
+$2(2\cdot25\cdot50)^2<p$.
+
+Distinct rational lines remain distinct, by the bound $2\cdot50^2<p$
+on the absolute values of their coefficient determinants.
+If two products have the same projective zero set, they must therefore
+contain the same lines. If one contains a quadratic, both must do so
+and the two quadratics must share \emph{both} zeros. Their coefficient
+vectors are then proportional modulo $p$. Each coefficient is at most
+1300 in absolute value, so every two-by-two minor has absolute value
+at most $2\cdot1300^2<p$. Thus proportionality already holds over
+$\QQ$. This proves that distinct supports give different projective
+zero sets.
+
+Each set has even cardinality. Their nonempty symmetric difference
+therefore includes a finite point, even when the point at infinity
+belongs to it. This point is a simple root of the product in the
+assertion.
+\end{proof}
+
+\begin{lemma}[Finite certificate]\label{lem:certificate}
+There is a family $\family$ of $N=40910$ matrices as above with
+\[
+ \sum_{S}m_S^2=452424,
+\]
+where $m_S$ is the number of pairs $(M,I)$ in the family with support $S$.
+\end{lemma}
+\begin{proof}
+The following deterministic computation specifies the family.
+Represent each factor by its primitive integer coefficient vector,
+choosing the first nonzero entry positive. Start with all $69328$
+candidate matrices. Count the number $w_S$ of occurrences of each
+support among their products. Order matrices by increasing value of
+$\sum_{I\ne\varnothing}w_{\operatorname{supp}(F_{M,I})}$, breaking
+ties lexicographically in $(a,b,c,d)$. Starting with no accepted
+matrices, accept a matrix if none of its supports has already occurred
+five times among accepted products. The seven supports on a matrix
+are distinct. The resulting counts are
+\[
+\begin{array}{c|rrrrr}
+ m_S&1&2&3&4&5\\\hline
+ \#\{S\}&195993&28692&2753&1696&3590 .
+\end{array}
+\]
+Weighting this row by $m_S$ gives $7N$, and by $m_S^2$ gives the
+claimed sum. The full calculation is included in
+\texttt{slope\_certificate.py}. A second implementation,
+\texttt{expanded\_check.py}, multiplies homogeneous polynomials
+directly and compares primitive coefficient vectors of the products.
+It retains every zero coefficient, so it also records zeros at
+infinity. Unique factorization and squarefreeness over $\QQ$ justify
+this alternative representation. Both implementations select the
+same matrices in the same order.
+\end{proof}
+
+\section{A second moment over the full field}
+Fix $\boldsymbol\eps=(\eps_1,\eps_2,\eps_3)\in\{\pm1\}^3$.
+On $\FF_p$ consider
+\begin{align*}
+ V(z)&=\frac1N\sum_{M\in\family}
+ \big[(1+\eps_1\chi(A_M(z,1)))(1+\eps_2\chi(B_M(z,1)))
+             (1+\eps_3\chi(C_M(z,1)))-1\big]\\
+ &=\frac1N\sum_{M\in\family}\sum_{I\ne\varnothing}
+ \left(\prod_{i\in I}\eps_i\right)\chi(F_{M,I}(z,1)).
+\end{align*}
+For $z\in Z$, the number of successful matrices is exactly
+$N(1+V(z))/8$. We do not need this interpretation outside $Z$.
+
+\begin{lemma}\label{lem:variance}
+One has $\sum_{z\in\FF_p}|V(z)|^2<440p/10^6$.
+\end{lemma}
+\begin{proof}
+Expand the square. There are $452424$ ordered pairs of terms having
+the same support, each contributing at most $p$ before division by
+$N^2$. For distinct supports use Lemma~\ref{lem:separation} and the
+Weil bound for multiplicative character sums \cite[Theorem 5.41]{LN}.
+For a pair of homogeneous degrees $e,f$ the absolute contribution
+is at most $(e+f-1)\sqrt p$. Indeed the nonconstant polynomial in the
+character has at most $e+f$ distinct roots and is not a square up
+to scalar. Dividing out its leading coefficient has no effect on
+the absolute value. For each ordered pair of matrices the sum of
+the 49 degree costs is $2\cdot7\cdot24-49=287$. Consequently
+\[
+ \frac1p\sum_{z\in\FF_p}|V(z)|^2
+ \le \frac{452424}{40910^2}+\frac{287}{\sqrt p}
+ <\frac{440}{10^6}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:large}]
+Write $\alpha=|Z|/p$ and $\beta=440/10^6$. By Cauchy--Schwarz
+the number of successful pairs $(z,M)\in Z\times\family$ exceeds
+\[
+ \frac{Np}{8}\big(\alpha-\sqrt{\alpha\beta}\big)
+ >\frac{Np}{10^6}.
+\]
+For the second inequality, $\alpha>465/10^6$ and
+$\alpha-\sqrt{\alpha\beta}$ increases on $\alpha\ge\beta$.
+At the lower endpoint it suffices to check $457^2>465\cdot440$.
+
+For fixed $M$ the triangle determines
+\[
+ \frac{A_M(x,y)+C_M(x,y)}{B_M(x,y)}
+ =\frac{r(x,y)}{s(x,y)}
+ \equiv\frac{az+b}{cz+d}\pmod p.
+\]
+The denominator is nonzero. The last map is injective in $z$ by
+invertibility of $M$. Proportional triangles yield the same rational
+ratio on the left, hence the same residue. Each proportionality class
+therefore accounts for at most $N$ successful pairs, proving the result.
+\end{proof}
+
+\input{finite}
+
+\section{Primitive triangles for large primes}\label{sec:primitive}
+The changes of variables also yield a result for primitive triangles.
+We give explicit constants, without using the matrix census.
+We make no claim of priority for the asymptotic primitive assertion.
+
+\begin{theorem}\label{thm:primitive}
+For every prime $p\ge10^{27}$ and every prescribed sign pattern,
+there are more than $p/10^{13}$ distinct ordered triangles
+in~\eqref{eq:triangle} having those signs and $\gcd(A,B,C)=1$.
+\end{theorem}
+
+\begin{proof}
+In this section replace the previous lift bound by the following choice.
+Set $K=30000$ and $L=\lfloor\sqrt{(p-1)/(5K^2)}\rfloor$.
+Use slopes $z=x/y$ with the same coprimality and size conditions
+as in Lemma~\ref{lem:lifts}, now imposing $x$ odd and $y$ even.
+Their set $Z'$ has size greater than $22p/10^{12}$, with distinct
+slopes by the same determinant argument.
+Indeed, for real $t\ge1$ the number of positive pairs of these
+parities with $x+y\le t$, before imposing coprimality, is
+$r(r+1)/2$ with $r=\lfloor(t-1)/2\rfloor$.
+It differs from $t^2/8$ by at most $t$.
+Inverting over odd common divisors and using
+$\sum_{j\ {\rm odd}}\mu(j)/j^2=8/\pi^2$, we obtain
+\[
+ |Z'|\ge L^2/\pi^2-L/8-L(1+\log L)>0.101 L^2 .
+\]
+Here $L\ge4\cdot10^8$ and $p\le5K^2(L+1)^2\le5.01K^2 L^2$,
+which gives the asserted density.
+
+Use all nonsingular matrices with
+\[
+ K<a,b\le 2K,\qquad 1\le c,d\le K,\qquad a\ \text{odd}.
+\]
+Their number $N$ is at least $K^4/2-K^3>0.499 K^4$ since $a,b,c$
+determine at most one singular choice for $d$. We allow a common
+divisor of the entries. The column norms are at most $\sqrt5 K$,
+so the output is still a positive triangle of hypotenuse below $p$.
+At the chosen lifts $r$ is odd and $s\equiv c\pmod2$.
+Thus $g=\gcd(r,s)$ is odd, and dividing $r,s$ by $g$ preserves
+both parities. The resulting coprime parameters give Euclidean
+expressions of gcd one for opposite parities and two for two odd
+parameters. To obtain a primitive triangle, divide the original sides
+by $g^2$ and also by 2 if $c$ is odd. Consequently the target in the character
+expansion is the given sign vector for $c$ even and $\chi(2)$ times
+that vector for $c$ odd. This change depends only on the matrix and
+preserves all absolute bounds on the moment expansion.
+
+We repeat the separation argument of Lemma~\ref{lem:separation}
+with the new coefficient bounds. Here $0<|\det M|\le5K^2<p$,
+so every matrix remains invertible and its four lines and two
+quadratic zeros are distinct. The linear coefficients are bounded
+by $3K$ and the quadratic coefficients by $10K^2$. Thus the minors
+testing proportionality are bounded by $18K^2$ and $200K^4$,
+respectively. The quadratic value at a projective zero of any
+line represented by coordinates of size at most $3K$ is a positive
+integer at most $288K^4$. All three bounds are below $p$, as required.
+
+We now bound the number of ordered pairs of terms of equal support.
+Write $\ell=1+\log(3K)<12.5$. Two positive integer vectors in
+$[1,3K]^2$ lying on the same rational line can be chosen in at most
+\[
+ \sum_{h\le3K}2h(3K/h)^2\le18K^2\ell
+\]
+ways, since $h$ is the largest coordinate of their primitive direction.
+For products having exactly two lines there are four choices of a
+first product per matrix, two choices for the second product with
+the same number of quadratics, and two matchings of the lines. For
+products with four lines there are two choices of the first product,
+one for the second and at most twelve ordered matches for the first
+two lines. Any two of $r,s,r-s,r+s$ determine the matrix once their
+coefficient vectors and labels are given, since they are independent
+linear combinations of $r,s$. For the products with four lines we fix the two lines $r,s$ of the first product. Counting only these two matches therefore
+bounds the total for products containing lines by
+\[
+ (4\cdot2\cdot2+2\cdot1\cdot12)(18K^2\ell)^2.
+\]
+
+For the quadratic alone, put $u=a+ic,\ v=b+id$ with $i^2=-1$. Proportional
+forms $|uX+vY|^2$ have the same $\operatorname{Re}(v/u)$
+and $|v/u|^2$. Their ratios $v/u$ thus coincide or are complex conjugates, since
+the three coefficients divided by the leading one are
+$1,2\operatorname{Re}(v/u),|v/u|^2$.
+For each fixed ratio write it as $v_0/u_0$ in lowest terms over
+the Gaussian integers. The pair $(u_0,v_0)$ is unique up to four
+units. Let $h$ be the largest absolute real or imaginary coordinate
+of the pair. We have $h\le\sqrt5 K$, and the number of ratios of
+height $h$ is bounded by
+\[
+ ((2h+1)^4-(2h-1)^4)/4\le20h^3 .
+\]
+All realizations are $(u,v)=\lambda(u_0,v_0)$ with $\lambda\in\ZZ[i]$.
+For the member of $(u_0,v_0)$ of modulus at least $h$, the corresponding
+multiple lies in a square of side $K$. Hence the possible $\lambda$
+form a set of diameter at most $\sqrt2 K/h$ and their number is at most
+$(1+\sqrt2 K/h)^2\le16K^2/h^2$, using $h\le\sqrt5 K$.
+As conjugation preserves height, the total number of ordered pairs
+of matching quadratics is at most
+\[
+ 2\sum_{h\le\sqrt5 K}20h^3(16K^2/h^2)^2
+ \le 10240 K^4\sum_{h\le3K}\frac1h
+ \le 10240 K^4\ell .
+\]
+
+Combining the two counts gives at most $2153000 K^4$ coincidences.
+With $V$ defined for this family and its matrix-dependent target signs,
+the estimate of Lemma~\ref{lem:variance} gives
+\[
+ \frac1p\sum_{z\in\FF_p}|V(z)|^2
+ \le \frac{2153000}{(0.499)^2K^4}+\frac{287}{\sqrt p}
+ <\frac{20}{10^{12}}.
+\]
+The last comparison uses $\sqrt{10^{27}}>3.16\cdot10^{13}$.
+Applying the final counting step of Theorem~\ref{thm:large} with
+$\alpha>22/10^{12}$ and $\beta=20/10^{12}$ gives the result since
+$(22-\sqrt{22\cdot20})/8>1/10$. Removing common factors preserves
+the output ratio, so the count of distinct shapes is a lower bound
+for the number of primitive ordered triples.
+\end{proof}
+
+
+\section*{Computational scope}
+The two steps requiring computer-assisted verification are
+Lemma~\ref{lem:certificate} and Proposition~\ref{prop:finite}. The
+first of these uses small integer vectors independently of the prime
+range. The second verifies the ranges left by the character sum
+estimate. A second implementation uses a segmented sieve and the
+Berggren tree of primitive triples in the small range. It also
+recovers all 352 surviving primes in the large range by a separate
+Chinese remainder calculation. The programs and reproduction
+instructions accompany this manuscript. The argument uses no
+unproved analytic hypothesis.
+
+\begin{thebibliography}{9}
+\bibitem{LN}
+R.~Lidl and H.~Niederreiter,
+\href{https://doi.org/10.1017/CBO9780511525926}{\emph{Finite Fields}}, second edition, Encyclopedia of Mathematics and
+its Applications, vol.~20, Cambridge University Press, Cambridge, 1996.
+
+\bibitem{LiWang}
+Y.~Li and H.~Wang, \emph{The number of quadratic residue Pythagorean triples},
+\href{https://doi.org/10.1142/S1793042126500247}{Internat. J. Number Theory}
+\textbf{22} (2026), 407--418.
+
+\bibitem{Rleshner}
+rleshner, \emph{Quadratic-residue Pythagorean triples for every prime above 100},
+\href{https://github.com/lefttosolve2/open-math-agents/pull/8057}{Open Math Agents,
+contribution 8057} (27 November 2026).
+
+\bibitem{SunMO}
+Z.-W.~Sun, \emph{Pythagorean triples and quadratic residues modulo primes},
+\href{https://mathoverflow.net/questions/392111}{MathOverflow question 392111}
+(2021).
+
+\bibitem{SunOEIS}
+Z.-W.~Sun, \emph{A260911},
+\href{https://oeis.org/A260911}{The On-Line Encyclopedia of Integer Sequences}
+(2015).
+
+\bibitem{WuNi}
+H.-L.~Wu and H.-X.~Ni, \emph{On the Burgess bound and Pythagorean triples
+involving primitive roots},
+\href{https://arxiv.org/abs/2608.04391}{arXiv:2608.04391} (2026).
+
+\bibitem{XZ}
+P.~Xi and J.~R.~Zheng, \emph{Pythagoras equations and quadratic residues},
+\href{https://doi.org/10.12386/A20220113}{Acta Math. Sinica (Chinese Series)}
+\textbf{67} (2024), 220--226.
+\end{thebibliography}
+\end{document}

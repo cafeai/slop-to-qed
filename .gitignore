@@ -1,0 +1,22 @@
+.lake/
+*.olean
+*.olean.*
+*.ilean
+*.ir
+*.trace
+*.aux
+*.toc
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.log
+*.pyc
+__pycache__/
+.DS_Store
+.venv/
+.env*
+
+# Local working instructions are never a publication artifact.
+AGENTS.md
+[aA][gG][eE][nN][tT][sS].[mM][dD]

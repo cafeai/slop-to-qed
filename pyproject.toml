@@ -1,0 +1,10 @@
+[project]
+name = "slop-to-qed"
+version = "0.1.0"
+description = "Reproducible finite checks accompanying the mathematics papers"
+requires-python = "==3.12.11"
+dependencies = []
+
+[tool.uv]
+package = false
+required-version = "==0.13.15"

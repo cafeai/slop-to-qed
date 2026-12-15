@@ -1,0 +1,12 @@
+name = "slop_to_qed"
+version = "0.1.0"
+defaultTargets = ["slop"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "81afe3a0946c01d15986110352287a067ed4f2e4"
+
+[[lean_lib]]
+name = "slop"
+moreLeanArgs = ["-DwarningAsError=true", "-j1", "-M3500"]

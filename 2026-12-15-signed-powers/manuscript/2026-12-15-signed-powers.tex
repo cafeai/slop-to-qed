@@ -1,0 +1,333 @@
+% Compile twice with pdfLaTeX. The references are included below.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,oneside,reqno]{amsart}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[a4paper,textwidth=157mm,textheight=238mm,headheight=15pt,headsep=7mm,centering]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{xcolor}
+\definecolor{linkink}{RGB}{22,61,92}
+\usepackage[colorlinks,linkcolor=linkink,citecolor=linkink,urlcolor=linkink,bookmarksnumbered]{hyperref}
+\hypersetup{pdfauthor={cafeai},pdftitle={Effective finiteness for equal values of signed binomials},pdfsubject={Diophantine equations and explicit abc estimates}}
+\setlength{\emergencystretch}{1.8em}
+\setcounter{tocdepth}{1}
+\raggedbottom
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\overline{\mathbb Q}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\rad}{\operatorname{rad}}
+\title[Equal values of signed binomials]{Effective finiteness for equal values\\ of signed binomials}
+\author[cafeai]{\NoCaseChange{cafeai}}
+\date{December 15, 2026}
+% Move the fixed writing date from the AMS footnote to the byline.
+\makeatletter
+\let\paperdate\@date
+\let\@date\@empty
+\dedicatory{\normalfont\small\paperdate}
+\makeatother
+\thanks{AI-assisted research draft for review. The finiteness argument assumes effective rational abc. The finite computations are independent of this assumption.}
+\subjclass[2020]{Primary 11D61, Secondary 11D45, 11Y50}
+\keywords{generalized Pillai equation, effective abc, Belyi polynomials, exponential Diophantine equations}
+
+\begin{document}
+\begin{abstract}
+Assuming effective rational abc, we give a finite algorithm for the solutions of $x^m+s x^r=y^n+t y^q$ with both bases and all four exponents variable, apart from two explicit families. The signs $s,t\in\{-1,1\}$ are independent. A single slope $41/42$ suffices to reduce the larger leading exponent to less than $10^4$ or to bound the height explicitly. For fixed exponents a polynomial construction uses the disjoint nonzero critical values on the two sides to save a positive power of the common value. We apply this to the anomalous cases of the generalized Pillai equation of Scott and Styer. Two independent integer searches with bases at most $10^6$ and individual powers below $10^{100}$ recover the same 42 nonexceptional labelled equalities as the smaller reference range.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Let $x,y\ge2$ and $m>r\ge1$, $n>q\ge1$ be integers. Consider the equation
+\begin{equation}\label{eq:main}
+ x^m+s x^r=y^n+t y^q,\qquad s,t\in\{-1,1\}.
+\end{equation}
+For $s=t=-1$ the finiteness implication from abc is due to Bugeaud and Luca \cite[Theorem 6.1]{BL}. We use their separation of common primes and treat both signs. A second motivation is the question of Scott and Styer \cite[remark following Theorem 1]{SS} concerning the triples $(a,b,c)$ for which $\pm a^i\pm b^j=c$ has exactly two solutions in positive exponents.
+
+For an integer $N\ne0$, let $\rad(N)$ be the product of the distinct primes dividing $N$. We state the only arithmetic hypothesis in the form used throughout the paper.
+
+\medskip
+\noindent\textbf{Hypothesis A (effective rational abc).}
+For each rational $0<\eta<1/2$ there is a computable positive integer $T(\eta)$ such that every positive integer triple $a+b=H$, $\gcd(a,b)=1$, with $H\ge T(\eta)$ satisfies
+\begin{equation}\label{eq:abc}
+ H^{1-\eta}<\rad(abH).
+\end{equation}
+
+A computable integer threshold $N$ for $\log H$ in the logarithmic form of \eqref{eq:abc} gives the height threshold $3^N$, since $\log 3>1$. We use the slope $41/42$ for the variable exponents and choose a slope depending on the degrees in the fixed-pattern argument. See \cite{OA} for effective abc and a polynomial Belyi construction.
+
+\begin{theorem}\label{thm:main}
+Under Hypothesis~A, all solutions of \eqref{eq:main} outside the following two families can be found by a terminating algorithm.
+\begin{enumerate}
+\item $x^r=y^q$.
+\item $m=2r$, $n=2q$, $t=-s$ and $y^q=x^r+s$.
+\end{enumerate}
+\end{theorem}
+
+In the first family both bases are powers of a common integer. With equal signs the upper powers coincide too. With opposite signs, divide by the common lower power. Two positive powers of one integer now differ by 2, so they must be 4 and 2. The second family comes from
+\[
+ z^2+sz=(z+s)^2-s(z+s).
+\]
+Section~\ref{sec:reduction} controls large exponents. Section~\ref{sec:fixed} bounds the remaining bases. The algorithm establishes effectivity, with no assertion that its full range is practical. Section~\ref{sec:scan} reports precisely the range of the finite computation.
+
+\section{Reduction to bounded exponents}\label{sec:reduction}
+Replace $x$ by $x^{\gcd(m,r)}$ and divide $m,r$ by their gcd. Do the same for $y$. The two exceptional conditions are invariant, and every reduced solution has finitely many effectively enumerable lifts, since a base $X$ has no representation as an $e$th power of an integer $\ge2$ when $2^e>X$. We may therefore assume
+\[
+ \gcd(m,r)=\gcd(n,q)=1,\qquad x^r\ne y^q.
+\]
+Interchange the two sides, including the signs, to arrange $m\le n$. If $m=n\ge3$, then for $x>y$ the difference of powers gives $x^m-y^m>x^{m-1}+y^{m-1}$, and the argument for $y>x$ is symmetric. If $x=y$, the lower powers coincide. At $m=n=2$ one has $r=q=1$, and $(2x+s)^2=(2y+t)^2$ gives precisely the exceptions. Thus $2\le m<n$.
+
+Put $h=\gcd(r,q)$. Each prime dividing both bases satisfies $r v_p(x)=qv_p(y)$ by \eqref{eq:main}. Consequently there are pairwise coprime positive integers $A,B,C$ with
+\[
+ x=A C^{q/h},\qquad y=B C^{r/h}.
+\]
+Define
+\[
+ \begin{aligned}
+ u&=(m-r)q/h,& v&=(n-q)r/h,& X&=A^r,&Y&=B^q,\\
+ U&=A^m C^u,& V&=B^n C^v,& W&=\max(U,V),& R&=ABC.
+ \end{aligned}
+\]
+Cancel $C^{rq/h}$ in \eqref{eq:main} to get $U+sX=V+tY$ with $X\ne Y$. Since $\gcd(X,Y)=1$, the common value is a positive multiple $DXY$, giving
+\begin{equation}\label{eq:unit}
+ A^{m-r}C^u+s=DY,\qquad B^{n-q}C^v+t=DX.
+\end{equation}
+In particular $U=X(DY-s)$, $V=Y(DX-t)$. The parentheses are $x^{m-r},y^{n-q}$, respectively, hence at least 2. Both $U,V$ lie between $(2/3)XYD$ and $2XYD$. Thus $\min(U,V)\ge W/3$.
+
+\begin{proposition}\label{prop:bounds}
+Set $L=\max(100,T(1/42))$ under Hypothesis~A. Every reduced solution outside the two families satisfies
+\[
+ n<10\,000\qquad\text{or}\qquad W<L^{1000}.
+\]
+\end{proposition}
+\begin{proof}
+Suppose both bounds fail. Decimal exponents below are exact rationals. We have $2\le L\le W^{0.001}$. Above the threshold apply \eqref{eq:abc}, and below it use $\rad(abH)\ge1$. Then
+\[
+ H^{41/42}\le L\rad(abH)
+\]
+for every primitive positive addition $a+b=H$.
+
+Each equation in \eqref{eq:unit} gives a primitive addition with a unit summand, height at most $2W$ and radical at most $RD$. The heights are at least $DY$ and $DX$ respectively. Dividing the resulting bounds by $D$ yields
+\[
+ M=\max(X,Y)\le L(2W)^{1/42}R\le W^{0.025}R .
+\]
+Next put $k=|tY-sX|>0$ and $g=\gcd(U,V)$. The primitive addition formed from $|U-V|=k$ by division by $g$ has radical at most $R k/g$. Restoring $g$ and using $k\le2M$ gives
+\begin{equation}\label{eq:lower}
+ W\le L W^{1/42}R k\le W^{0.026}R M,\qquad R\ge W^{0.4745}.
+\end{equation}
+
+\emph{Case $m\ge100$.}
+Here $A,B\le W^{0.01}$, so $C\ge W^{0.4545}$. Hence $u,v\le2$ and $m-r,n-q\le2$. By \eqref{eq:unit}, $\gcd(C,D)=1$. Raise the two congruences modulo $D$ to powers $v,u$ and eliminate $C^{uv}$. Then $D$ divides
+\[
+ (-t)^u A^{(m-r)v}-(-s)^v B^{(n-q)u}.
+\]
+This is nonzero since $\gcd(A,B)=1$ and $X\ne Y$. Thus $D\le2W^{0.04}\le W^{0.041}$. Multiply $C^u\le2DY$ and $C^v\le2DX$ to obtain
+\[
+ C^{u+v}\le4D^2XY\le6DW\le W^{1.042}.
+\]
+Since $3(0.4545)>1.042$, we get $u=v=1$, forcing $m-r=n-q=q/h=r/h=1$. This contradicts $m<n$.
+
+\emph{Case $m<100$.}
+Since $q\le mu$ and $n-q\le v$, we have $\max(u,v)\ge n/(m+1)$. Thus $C\le W^{0.01}$ and $B\le W^{0.0001}$. Equation~\eqref{eq:lower} implies $A\ge W^{0.4644}$, forcing $m=2$ and $r=1$. Hence $u=q$, $v=n-q$, $C\le W^{0.0003}$ and $A\ge W^{0.47}$. As $U=A^2C^q$, we get $C^q\le W^{0.06}$ and
+\[
+ W/3\le V C^q=y^n\le W^{1.06},\qquad y\le W^{0.000106}.
+\]
+Set $z=2x+s$. The equation $z^2=4y^n+4ty^q+1$ gives a primitive triple of height $H=\max(z^2,4y^n)>W$ since $\gcd(4y^n,4ty^q+1)=1$. Its radical is at most $10 y z y^q$. The same slope and $z\le H^{1/2}$ imply
+\[
+ y^q\ge H^{41/42-1/2}/(10Ly)\ge W^{0.47}.
+\]
+Thus $Y=B^q\ge W^{0.41}$. From $X=A\ge W^{0.47}$ and $XYD\le(3/2)W$ we obtain $D\le W^{0.121}$ and $Y\le W^{0.531}$. Hence $y^q=YC^q\le W^{0.591}$. Since $y^n\ge W^{0.999}$, this gives $n-q\ge q/2$. Eliminate $A$ in \eqref{eq:unit} to obtain
+\[
+ D^2 B^q-B^{n-q}C^n=t C^q+sD.
+\]
+The right side has absolute value at most $W^{0.122}$, while the left side is divisible by $B^{\min(q,n-q)}\ge W^{0.205}$. Both sides must vanish. Thus $D=C^q$ and $s=-t$. The first equation in \eqref{eq:unit} forces $C^q\mid s$, hence $C=D=1$. Then $B=y\ge2$ and $n=2q$, contradicting $\gcd(n,q)=1$ for $n\ge10\,000$.
+\end{proof}
+
+If $W<L^{1000}$ then $A,B,C\le W$. If $B\ge2$, we have $n\le\log_2 W$. Otherwise $C\ge2$ since $y\ge2$, and $A\ge2$ since $X\ne Y$. Thus $m,u,v\le\log_2 W$ and $n\le(1+\log_2 W)\log_2 W$. It remains to bound bases for fixed reduced exponent patterns.
+
+\section{Fixed patterns and critical values}\label{sec:fixed}
+Our next step applies a polynomial version of the Belyi method for effective Siegel estimates, as in \cite{Surroca}. We first recall the elementary construction, to specify exactly which effectivity is needed.
+
+\begin{lemma}\label{lem:belyi}
+Given a finite, Galois-stable set $S\subset\A$, one can construct polynomials $\beta,E\in\Q[T]$ such that $d=\deg\beta\ge1$, $\deg E=d+1$, $E$ vanishes on $S$, and
+\[
+ \beta(\beta-1)=\beta'E,\qquad \beta(\beta-1)\mid E^{2d}.
+\]
+\end{lemma}
+\begin{proof}
+We construct a polynomial taking $S$ and all its own finite critical points to $\{0,1\}$. When $S$ contains $h>0$ nonrational elements, let $P$ be the monic polynomial having exactly those elements as simple roots. Galois stability gives $P\in\Q[T]$. The union of $P(S)$ and the finite critical values of $P$ contains at most $h-1$ nonrational elements, since $P(S)\subset\Q$. Recurse on that union, composing the resulting map on the left of $P$. The chain rule shows that it suffices to handle the rational case.
+
+If $S\subset\Q$ has at most two elements, use an affine map. Otherwise first send its extreme elements to 0 and 1 by an increasing affine map. Choose an interior image $u=a/(a+b)$ with positive integers $a,b$. The polynomial $T^a(1-T)^b/(u^a(1-u)^b)$ has all finite critical values in $\{0,1\}$. Its image of the marked set contains 0 and 1 and has smaller cardinality, since the endpoints coincide under it. Recurse on that image. This terminates using arithmetic with algebraic numbers.
+
+For the resulting $\beta$, each finite critical point of multiplicity $j$ in $\beta'$ is a root of order $j+1$ in $\beta(\beta-1)$. Hence $E=\beta(\beta-1)/\beta'$ is a polynomial with the same distinct roots as $\beta(\beta-1)$. The degree and divisibility follow.
+\end{proof}
+
+Fix reduced exponents with $2\le m<n$. Write
+\[
+ \begin{aligned}
+ f(X)&=X^m+sX^r,& A_f(X)&=mX^{m-r}+sr,\\
+ g(Y)&=Y^n+tY^q,& A_g(Y)&=nY^{n-q}+tq .
+ \end{aligned}
+\]
+The nonzero critical points of $f$ are the roots of $A_f$. At each such root $z$ we have $f(z)=s(m-r)z^r/m$. Their values are precisely the roots of
+\[
+ P_f(T)=T^{m-r}-\left(\frac{s(m-r)}m\right)^{m-r}(-sr/m)^r,
+\]
+since $\gcd(r,m-r)=1$. Define $P_g$ similarly.
+
+\begin{lemma}\label{lem:critical}
+The roots of $T P_f P_g$ are all simple, and
+\[
+ A_f^2\mid P_f(f),\qquad A_g^2\mid P_g(g)
+\]
+in the respective polynomial rings over $\Q$.
+\end{lemma}
+\begin{proof}
+Every root of $P_f$ has modulus $h(r/m)$, where $h(v)=(1-v)v^{v/(1-v)}$. Every root of $P_g$ has modulus $h(q/n)$. The two sets are disjoint because
+$(\log h)'=\log v/(1-v)^2<0$ on $(0,1)$ and $r/m,q/n$ are distinct reduced fractions. Neither contains zero. Each root of $A_f$ is simple and at least a double root of $P_f(f)$ by differentiation, giving the first divisibility. The other follows identically.
+\end{proof}
+
+\begin{proposition}\label{prop:fixed}
+Under Hypothesis~A, for each fixed reduced pattern with $2\le m<n$ the bases in \eqref{eq:main} are effectively bounded.
+\end{proposition}
+\begin{proof}
+Write $\tau=f(x)=g(y)>0$. Choose $\beta,E$ as in Lemma~\ref{lem:belyi} for the roots of $T P_f P_g$. By Lemma~\ref{lem:critical},
+\[
+ E(T)=T P_f(T)P_g(T)Q(T),\qquad \deg Q=d-(m-r)-(n-q).
+\]
+Set
+\[
+ U_f=P_f(f)/A_f,\qquad U_g=P_g(g)/A_g,\qquad
+ Z=y(y^{n-q}+t)U_f(x)U_g(y)Q(\tau).
+\]
+The two polynomials $U_f,U_g$ retain all the prime support needed on the respective sides. In fact $P_f(f)\mid U_f^2$, $P_g(g)\mid U_g^2$ by Lemma~\ref{lem:critical}, while $g(Y)$ divides $[Y(Y^{n-q}+t)]^q$.
+
+Write $\beta=P/D$ with $P\in\Z[T]$ and $D$ a positive integer. First omit the finitely many possible $\tau$ with $E(\tau)=0$. Then $Z$ and $P(\tau)(P(\tau)-D)$ are nonzero. Exclude the primes in a finite set $\mathcal S$ containing the prime factors of $D$ and of all denominators in the polynomials and divisibility witnesses above. Every other prime dividing $P(\tau)(P(\tau)-D)$ divides $E(\tau)$, hence divides the corresponding factor in $Z$. Clearing denominators of $Z$ by a fixed integer $M_0$ supported on $\mathcal S$, we obtain
+\begin{equation}\label{eq:supp}
+ \rad\big(DP(\tau)(P(\tau)-D)\big)\le
+ \Big(\prod_{p\in\mathcal S}p\Big)|M_0 Z|.
+\end{equation}
+
+Since $x^m,y^n\le2\tau$, summing the degree costs of the four factors of $Z$ gives
+\begin{align*}
+ &\frac{n-q+1}n+\frac{(m-1)(m-r)}m
+ +\frac{(n-1)(n-q)}n+d-(m-r)-(n-q)\\
+ &\hspace{15mm}=d-\Delta,\qquad
+ \Delta=\frac{m-r}{m}-\frac1n\ge\frac1m-\frac1n>0 .
+\end{align*}
+Thus the right side of \eqref{eq:supp} is at most $C_0\tau^{d-\Delta}$ for a computable $C_0$, using the coefficient norms and the primes in $\mathcal S$.
+
+Rearrange $P(\tau)-(P(\tau)-D)=D$ as a positive addition and divide by the gcd. Its radical is no larger than the left side of \eqref{eq:supp}. Its height $H$ is at least $\tau^d/(2D)$ for all sufficiently large $\tau$, since the gcd divides $D$ and the leading coefficient of $P$ has modulus at least one. Twice the sum of the absolute lower coefficients plus one suffices as a cutoff for $\tau$.
+
+Apply Hypothesis~A at $\eta=\Delta/(2d)$. For $H\ge T(\eta)$,
+\[
+ (\tau^d/(2D))^{1-\eta}\le H^{1-\eta}< C_0\tau^{d-\Delta}.
+\]
+The left exponent exceeds the right by $\Delta/2>0$. Below the threshold the lower bound on $H$ already bounds $\tau$. The omitted roots of $E$ can be enumerated by univariate root tests. Bounding $\tau$ bounds both bases.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Proposition~\ref{prop:bounds} to each reduced solution. Its small-height alternative has already been bounded effectively. The other alternative leaves only finitely many exponent patterns and signs to which Proposition~\ref{prop:fixed} applies. Exhaust these ranges and take the finitely many lifts under the original gcd reductions.
+\end{proof}
+
+\begin{example}\label{ex:cert}
+For $f=X^2-X$, $g=Y^3+Y^2$, the critical values to mark are $0,-1/4,4/27$. One can take $\beta=P/D$ with
+\[
+ P(T)=(4T+1)^{27}(27T-4)^{16},\qquad D=4^{16}.
+\]
+Indeed $Q_0=(P-D)/T^2$ is integral. For $E_0=T(4T+1)(27T-4)Q_0$,
+$P'E_0=4644P(P-D)$, so $E=E_0/(4644D)$ has the required property.
+The identities $4f+1=(2X-1)^2$ and $27g-4=(3Y+2)^2(3Y-1)$ give the support polynomial
+\[
+ y(y+1)(2x-1)(3y+2)(3y-1)Q_0(\tau).
+\]
+The degree saving is $1/6$. The script \texttt{code/certificate\_check.py} verifies the coefficient identities and the example $(x,y)=(4,2)$ with $\tau=12$.
+\end{example}
+
+\section{Application to the generalized Pillai equation}\label{sec:scan}
+Consider two representations of $c>0$ by
+\begin{equation}\label{eq:pillai}
+ \pm a^i\pm b^j=c,\qquad a,b\ge2,\quad i,j\ge1,
+\end{equation}
+with independent signs. Scott and Styer \cite{SS} describe three infinite and two trivial families and ask for a classification of the remaining triples.
+
+\begin{corollary}\label{cor:ss}
+Assuming Hypothesis~A, only finitely many triples outside those families have exactly two representations, and they can be found by a terminating algorithm.
+\end{corollary}
+\begin{proof}
+If two representations share the exponent of one base, subtraction gives $2a^i=b^q(b^{n-q}\pm1)$ up to swapping bases, the construction following Lemma~2 of \cite{SS}. Otherwise subtract the representations and group by base. The upper powers dominate the lower ones, giving \eqref{eq:main} after sign normalization.
+
+Equal lower powers with equal signs give swaps. For opposite signs the four terms form a common power of two times $\{4,2,1,1\}$, as in Lemma~7 of \cite{SS}. The second family in Theorem~\ref{thm:main} gives $z,z+1,z^2,(z+1)^2$, with $c=2z+1$ or $z^2+z+1$, as in Lemma~6 of \cite{SS}.
+
+For the remaining rows the two possible rearrangements are
+\[
+ \begin{aligned}
+ c&=|x^m-y^n|=|t y^q-s x^r|,\\
+ c&=|x^m-t y^q|=|y^n-s x^r|.
+ \end{aligned}
+\]
+Both values are positive by unequal lower powers and strict upper/lower ordering. Theorem~\ref{thm:main} therefore gives an effective finite candidate list. The higher multiplicities are explicitly classified by \cite[Theorem 1]{SS}. To discard the families one can test the two known representations of each remaining candidate against the displayed power equalities, since there are no further representations.
+\end{proof}
+
+\subsection{A finite comparison}
+The authors' computational supplement \cite{SSdata} supplies the reference range. For two upper bounds on the bases and the individual leading powers, we compared all labelled expressions $x^m+s x^r$ with $1\le r<m$. Each equation is counted once as an unordered pair of distinct labels. The common signed value is unrestricted. These counts do not depend on Hypothesis~A.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Limits & Expressions & Equal pairs & Outside families\\\midrule
+Bases $<53\,000$, powers $<10^{20}$ &767\,808&63\,452&42\\
+Bases $\le10^6$, powers $<10^{100}$ &295\,064\,590&1\,586\,081&42\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first algorithm merges sorted streams at each leading exponent. For fixed $m$, the interval $[x^m-x^{m-1},x^m+x^{m-1}]$ lies to the left of the corresponding interval at $x+1$ because
+$(x+1)^m-x^m\ge(x+1)^{m-1}+x^{m-1}$. Equality occurs at $m=2$ and the shared endpoint is retained. Within one interval the negative lower terms in decreasing exponent followed by the positive ones in increasing exponent give a sorted list.
+
+The second algorithm sweeps overlapping intervals, comparing sorted lists by two pointers. As an exact preliminary filter, remove from $y$ all prime powers supported on primes dividing $x$, leaving $v$ coprime to $x$. Since $v$ divides the common value, some $x^i$ with $1\le i<m$ must be $\pm1$ modulo $v$. The symmetric condition also holds. Both algorithms use arbitrary-precision integer powers. They agree on the counts and on the actual 42 nonexceptional pairs in both ranges.
+
+Both rearrangements give 75 distinct triples up to interchange of bases. Removing six triples with more than two representations by \cite[Theorem 1]{SS} leaves 69 unordered, hence 138 ordered triples. Replacing each base by its least integer root and identifying equal images then gives 58 labels. The order matters. For instance $16-3=16^2-3^5=13$ gives the two representations at $(3,16,13)$. The image $(2,3,13)$ has a third one since $2^2+3^2=13$.
+
+Finally, replace each power pair by its numerical values and sign, identify $z^2+sz$ with $(z+s)^2-s(z+s)$ when $z+s\ge2$, and disregard side order. The 42 rows fall into 25 groups. Fourteen groups each meet one of the authors' 14 representatives. The other eleven each meet a known case of higher multiplicity. This exhausts the computed box. The completeness of the published list without size bounds remains unresolved here.
+
+\section*{Reproduction}
+The programs \texttt{code/collision\_scan.cpp} and \texttt{code/interval\_scan.cpp} implement the two searches. The file \texttt{code/README.md} lists the inputs and the independent checks. From this topic directory run
+\begin{center}
+\verb|nice -n 15 uv run --frozen python -I code/verify_scan.py --full|
+\end{center}
+with the compiler and GMP prerequisites in that supplement. The files \texttt{code/collisions.csv} and \texttt{code/classes.csv} contain the individual equalities and the root-reduced labels.
+
+\begin{thebibliography}{9}
+\bibitem{BL}
+Y.~Bugeaud and F.~Luca, \emph{On Pillai's Diophantine equation},
+\href{https://nyjm.albany.edu/j/2006/12-12p.pdf}{New York J. Math. \textbf{12}} (2006), 193--217.
+\bibitem{OA}
+OpenAI, \emph{The abc conjecture},
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ABC/Effective/Main.lean}{effective rational abc}
+and \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Vojta/Unbounded/BelyiPolynomial.lean}{polynomial Belyi construction},
+Lean sources at revision \texttt{0a7d702} (2026).
+\bibitem{SS}
+R.~Scott and R.~Styer, \emph{On the generalized Pillai equation $\pm a^x\pm b^y=c$},
+\href{https://homepage.villanova.edu/robert.styer/ReeseScott/2006JNTPaper/REESE26June2009NOTHIRDSOLUTION.pdf}{version revised June 26, 2009}.
+\bibitem{SSdata}
+R.~Scott and R.~Styer, \emph{Comments and computer calculations for the 2006 JNT paper},
+\href{https://homepage.villanova.edu/robert.styer/ReeseScott/indexReese.htm}{computational supplement}, accessed December 15, 2026.
+\bibitem{Surroca}
+A.~Surroca, \emph{Siegel's theorem and the abc conjecture},
+\href{https://arxiv.org/abs/math/0408168}{arXiv:math/0408168} (2004).
+\end{thebibliography}
+\end{document}

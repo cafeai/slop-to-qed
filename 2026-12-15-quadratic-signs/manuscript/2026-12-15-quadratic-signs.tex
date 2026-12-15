@@ -1,0 +1,246 @@
+% This paper has no EPS graphics and requires no external conversion.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,oneside,reqno]{amsart}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[a4paper,textwidth=155mm,textheight=233mm,centering,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{23,59,89}
+\usepackage[colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Sharp sign proportions for quadratic values at primitive elements},pdfauthor={cafeai}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\prm}{\mathcal G}
+\newcommand{\exceptions}{\mathcal E}
+\newcommand{\Q}{\mathcal Q}
+\raggedbottom
+\title[Quadratic values at primitive elements]{Sharp sign proportions for quadratic values at primitive elements}
+\author[cafeai]{\NoCaseChange{cafeai}}
+\date{December 15, 2026}
+% Move the fixed writing date from the AMS footnote to the byline.
+\makeatletter
+\let\paperdate\@date
+\let\@date\@empty
+\dedicatory{\normalfont\small\paperdate}
+\makeatother
+\subjclass[2020]{11T24, 11T30, 11A15}
+\keywords{Primitive elements, quadratic character, finite fields, explicit bounds}
+\thanks{AI-assisted research draft for review. The accompanying source code implements the two finite enumerations used in the proof.}
+\begin{document}
+\begin{abstract}
+For an odd prime power $q$ and a separable quadratic polynomial over
+$\F_q$, we count the primitive arguments giving a nonzero square value
+and those giving a nonsquare. Both counts are at least a quarter of
+$\varphi(q-1)$ for $q>103$ and strictly greater than a quarter for
+$q>211$. Both cutoffs are sharp. Outside nine fields the best universal
+lower proportion is $1/12$, attained over $\F_{43}$. The proof combines
+a character sum on a larger set of arguments with an exact count of
+the discarded elements. Two finite calculations cover the 73 fields
+left by the estimate.
+\end{abstract}
+\maketitle
+
+\section{The problem}
+Let $q$ be an odd prime power. Write $\prm$ for the generators of
+$\F_q^\times$ and $\chi$ for the quadratic character with $\chi(0)=0$.
+Consider
+\[
+ f(X)=aX^2+bX+c,\qquad b^2-4ac\ne0,\qquad (a,c)\ne(0,0).
+\]
+We allow the linear case $a=0$. For $\eps\in\{1,-1\}$ set
+\[
+ N_\eps(f)=\#\{x\in\prm:\chi(f(x))=\eps\},\qquad
+ \rho(q)=\min_{f,\eps}\frac{N_\eps(f)}{\varphi(q-1)}.
+\]
+Zeros count toward neither sign. The conditions exclude both a constant
+multiple of a square and a multiple of $X$, which has constant sign on
+$\prm$.
+
+\begin{theorem}\label{thm:main}
+Put $\exceptions=\{3,5,7,9,11,13,19,25,31\}$. Then
+\begin{enumerate}
+\item $\rho(q)=0$ precisely for $q\in\exceptions$.
+Outside $\exceptions$ we have $\rho(q)\ge1/12$, with equality only at $43$.
+\item $\rho(q)\ge1/4$ for $q>103$, and $\rho(103)=3/16$.
+\item $\rho(q)>1/4$ for $q>211$, and $\rho(211)=1/4$.
+\end{enumerate}
+\end{theorem}
+
+Sun's Conjecture 4.9 \cite{sun} concerns the existence of both signs in
+prime fields. Wu and She \cite[Corollary 1.1]{wu} proved the corresponding
+square assertion; multiplication by a nonsquare gives the other sign.
+Earlier work of Madden and V\'elez \cite{mv} treated the occurrence of
+quadratic residues at primitive arguments. For $q>211$, Booker, Cohen,
+Sutherland and Trudgian \cite[Theorem 1]{booker} obtain a primitive
+value of every separable quadratic at some primitive argument. This
+also implies existence of both signs by twisting. Character expansion
+already gives asymptotic proportion $1/2$ for either sign as $q$ tends
+to infinity. Our question is quantitative at individual field sizes,
+especially at the transition to a uniform quarter.
+
+\section{A lower bound with an exact deletion term}
+It suffices to count the smaller of the two sign classes for monic
+quadratics. Indeed a nonzero scalar preserves this minimum. When $a=0$,
+the polynomial $X^2f(1/X)=cX^2+bX$ is a separable quadratic. Inversion
+permutes $\prm$ and multiplication by $X^2$ preserves the character
+on $\F_q^\times$.
+
+Put $m=q-1$, $n=\varphi(m)$ and let $\ell_1<\cdots<\ell_r$ be the
+distinct prime divisors of $m$. For $1\le k\le r$, write
+$\theta_k=\prod_{j=1}^k(1-1/\ell_j)$. In cyclic coordinates the elements
+whose exponent is divisible by none of $\ell_1,\ldots,\ell_k$ form
+a set $A_k$ of size $m\theta_k$. It contains $\prm$.
+
+\begin{lemma}\label{lem:cost}
+For every $k$ as above and either sign,
+\begin{equation}\label{eq:bound}
+ 2N_\eps(f)\ge
+ 2n-\theta_k(m+2)-2-2\theta_k(2^k-1)\sqrt q .
+\end{equation}
+\end{lemma}
+\begin{proof}
+On the multiplicative group, the indicator of $A_k$ is
+\[
+ \prod_{j=1}^k
+ \left(1-\frac1{\ell_j}\sum_{\psi^{\ell_j}=1}\psi(x)\right).
+\]
+The principal coefficient is $\theta_k$ and the sum of absolute
+nonprincipal coefficients is $\theta_k(2^k-1)$. Indeed each local
+factor has total absolute mass $2(1-1/\ell_j)$ and the orders for
+different factors are coprime.
+
+For the principal term,
+$\left|\sum_{x\ne0}\chi(f(x))\right|\le2$.
+To see this, complete the square and count solutions to $y^2=x^2-D$
+for $D\ne0$. Factoring $(x-y)(x+y)=D$ gives $q-1$ solutions,
+so the complete monic sum is $-1$. Omitting $x=0$ costs at most one.
+
+For any nonprincipal $\psi$ take a character $\omega$ of order $m$
+and write $\psi=\omega^u$, $0<u<m$. Then
+\[
+ \sum_{x\ne0}\psi(x)\chi(f(x))
+  =\sum_{x\in\F_q}\omega\big(x^u f(x)^{m/2}\big).
+\]
+The character on the right is extended by zero. The polynomial has at
+most three distinct geometric roots. At a nonzero root of $f$, which
+exists over the algebraic closure, the multiplicity is $m/2$. Thus it
+is not a constant times an $m$th power. The multiplicative Weil bound
+\cite[Theorem 5.41]{ln} gives modulus at most $2\sqrt q$, also when
+$f(0)=0$.
+
+Consequently the absolute sign sum on $A_k$ is at most
+$\theta_k(2+2(2^k-1)\sqrt q)$. Excluding at most two zeros leaves at
+least half the size of $A_k$ minus half this cost and one in each
+sign class. Passing to $\prm$ costs at most $m\theta_k-n$ members
+of either class, an exact count of the arguments discarded. This gives
+\eqref{eq:bound}.
+\end{proof}
+
+\section{The cutoff}
+By Lemma~\ref{lem:cost}, a sufficient condition for the strict quarter
+inequality is
+\begin{equation}\label{eq:test}
+ L=\tfrac32 n-\theta_k(m+2)-2>0,\qquad
+ L^2>4\theta_k^2(2^k-1)^2 q .
+\end{equation}
+These comparisons use rational arithmetic only. We first eliminate the
+infinite tail without computation. For $k=r$, $\theta_r=n/m\ge1/(r+1)$
+by $\ell_j\ge j+1$. It suffices to have
+\[
+ q>5+4(r+1)+4(2^r-1)\sqrt q .
+\]
+If $q>65536$ and $r\le6$, then $\sqrt q>256$ and
+$\sqrt q-4(2^r-1)>4$. For $r\ge7$, the first seven primes have
+product $510510>16\cdot4^7$, and each further prime exceeds four.
+Hence $q>16\cdot4^r$ and again $\sqrt q-4(2^r-1)>4$.
+In both cases $4\sqrt q>5+4(r+1)$.
+
+For every odd prime power at most $65536$ we test \eqref{eq:test} for
+all $k$, stopping at the first success. The script \texttt{bounds.py}
+gives 73 field sizes for which no test succeeds. The largest is 4621.
+The complete list, paired with the characteristic of each field, is
+in \texttt{cases.txt}.
+
+\section{Finite calculation and sharpness}
+In each remaining field write
+$f(X)=X^2+bX+c$. For $h\in(\F_q^\times)^{\rad(m)}$ multiplication by
+$h$ permutes $\prm$, since the exponent of $h$ is divisible by every
+prime dividing $m$. The replacement
+\[
+ f(X)\longmapsto h^{-2} f(hX)=X^2+(b/h)X+c/h^2
+\]
+does not affect either count. If $g$ is a generator, we therefore need
+only $b=0$ and $b=g^j$ for $0\le j<\rad(m)$, in each case taking every
+$c$ except $b^2/4$. Here $\rad(m)$ is the product of the distinct prime
+divisors of $m$.
+
+The program \texttt{count.cpp} constructs the extension fields as
+polynomial quotients over the indicated prime field. It checks that the
+powers of a single element visit every nonzero vector, so that every
+nonzero vector is invertible. For fixed $b$, each generator $x$
+contributes the row of signs of $c+(x^2+bx)$ indexed by $c$. Summing
+these rows and recording the zeros gives each count exactly.
+
+A second program, \texttt{independent/shifted.cpp}, uses the parameters
+$(t,D)$ in $(X+t)^2-D$, $D\ne0$. It takes the intersections of translates
+of $\prm$ with the two sign classes of $Y^2-D$, using bit sets and
+without the dilation reduction. It also constructs extension fields by
+a separate search for a primitive relation. The two calculations agree
+on all 73 minima. The following are all rows with $\rho(q)\le1/4$.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+$\rho(q)$ & Field sizes $q$\\
+\midrule
+$0$ & $3,5,7,9,11,13,19,25,31$\\
+$1/12$ & $43$\\
+$1/10$ & $23$\\
+$1/8$ & $41,61$\\
+$1/6$ & $29,37$\\
+$3/16$ & $103$\\
+$1/5$ & $67$\\
+$5/24$ & $79$\\
+$1/4$ & $17,27,49,53,71,73,81,97,121,151,169,181,211$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table, the strict criterion and the tail argument prove
+Theorem~\ref{thm:main}. The three sharp transitions can also be checked
+by testing powers directly in the prime fields:
+\[
+\begin{array}{c|l|rrr}
+ q& f(X)& \#\prm&N_+(f)&N_-(f)\\ \hline
+ 43& X^2+19X+11&12&1&11\\
+ 103& X^2+30X+1&32&6&24\\
+ 211& X^2+149X+1&48&12&36
+\end{array}
+\]
+At 43 the sole generator giving a nonzero square in the example is 20.
+The code and the two full tables are supplied with the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{booker} A. R. Booker, S. D. Cohen, N. Sutherland and T. S. Trudgian,
+\href{https://arxiv.org/abs/1803.01435}{Primitive values of quadratic polynomials in a finite field},
+\emph{Math. Comp.} \textbf{88} (2019), 1903--1912.
+\bibitem{ln} R. Lidl and H. Niederreiter, \emph{Finite Fields}, 2nd ed.,
+Cambridge University Press, 1996.
+\bibitem{mv} D. Madden and W. Y. V\'elez,
+\href{https://msp.org/pjm/1982/98-1/pjm-v98-n1-p12-s.pdf}{Polynomials that represent quadratic residues at primitive roots},
+\emph{Pacific J. Math.} \textbf{98} (1982), 123--137.
+\bibitem{sun} Z.-W. Sun,
+\href{https://arxiv.org/pdf/1405.0290}{New observations on primitive roots modulo primes},
+arXiv:1405.0290v5.
+\bibitem{wu} H.-L. Wu and Y.-F. She,
+\href{https://arxiv.org/pdf/2104.12185}{Primitive elements and $k$-th powers in finite fields},
+arXiv:2104.12185.
+\end{thebibliography}
+\end{document}

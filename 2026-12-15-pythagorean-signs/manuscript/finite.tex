@@ -1,0 +1,103 @@
+\section{The finite range}\label{sec:finite}
+
+\begin{proposition}\label{prop:finite}
+For each odd prime $p<3\cdot10^{12}$, among the seven patterns
+containing a negative sign, the missing ones in~\eqref{eq:triangle}
+are exactly those in the table of Theorem~\ref{thm:main}.
+\end{proposition}
+
+\begin{proof}
+We give the reduction and the finite verifications performed by
+\texttt{finite.cpp}. For $p\le100$ we enumerate all $0<A,B<C<p$ satisfying
+$A^2+B^2=C^2$, and test membership of each side in the table of squares
+modulo $p$. This gives the exceptions, including their nonexistence
+assertions. For every larger prime only positive witnesses are needed.
+
+Write $n_p$ for the least positive quadratic nonresidue. Then
+$n_p(n_p-1)<p$. Indeed, if $k=\lceil p/n_p\rceil$, then
+$0<kn_p-p<n_p$. If $k<n_p$ both $k$ and $kn_p-p$ would be residues,
+yet their quotient modulo $p$ in the order $(kn_p-p)/k$ is $n_p$.
+Thus $k\ge n_p$, as required.
+
+For any triangle $(A,B,C)$ we can swap the legs and, when $n_p C<p$,
+multiply all three sides by $n_p$ to reverse all signs. On the full
+sign space, exchange and reversal give three orbits, determined by
+whether all signs agree, the legs agree and differ from the hypotenuse,
+or the legs differ. We require only the seven patterns of
+Theorem~\ref{thm:main}. The equal-sign orbit supplies the all-negative
+pattern, possibly after scaling. We generate triangles
+\[
+ (m^2-n^2,2mn,m^2+n^2),\qquad m>n>0,\quad
+ (m,n)=1,\quad m+n\text{ odd}.
+\]
+Below $10^8$ an Eratosthenes sieve gives the complete prime list. Testing
+both operations with the size restriction gives the seven patterns for each
+prime between 101 and $10^8$. There are $5{,}761{,}455$ primes below
+$10^8$ including 2. The small-prime exceptions were checked separately
+by the exhaustive test above.
+
+\subsection{Eliminating primes by their first 35 signs}
+Put $H=10^4$. For $p>H^2$, a triangle with $C\le H$ admits both
+operations. This follows from $n_p H\le H^2$ if $n_p\le H$, and from
+$n_p H\le n_p(n_p-1)$ otherwise. Retain the generated triangles of
+hypotenuse at most $H$ whose three sides have no prime factor above 149.
+Write $v(u)$ for the vector of exponents modulo 2 at the first 35 primes,
+through 149, and let $b$ record which of these primes have negative
+character. Then $\chi(u)=(-1)^{b\cdot v(u)}$ for each retained side.
+
+For a given triangle the two bits
+\[
+ b\cdot(v(A)+v(C)),\qquad b\cdot(v(B)+v(C))
+\]
+specify its orbit by the rules $00$, $11$, and $01$ or $10$, respectively.
+To find all assignments missing a particular orbit, append one bit at a
+time in increasing prime order. Discard a prefix when a test involving
+only its bits gives the desired orbit. This cannot discard a failing
+assignment, and after the last bit every test has been applied.
+The numbers of assignments missing the respective orbits are
+$0,292,2$. Their union has size 293 and projects to 16 prefixes on
+the first 15 primes, through 47.
+
+\subsection{The congruence search}
+For each prefix and each choice $p\equiv1,3\pmod4$, the sign at 2
+fixes $p\bmod8$. At every odd prime $q\le47$ the desired nonzero classes
+of $p\bmod q$ are given by quadratic reciprocity. Split the conditions
+between
+\[
+ M=8\cdot13\cdot17\cdot19\cdot29\cdot37\cdot43,\qquad
+ N=3\cdot5\cdot7\cdot11\cdot23\cdot31\cdot41\cdot47.
+\]
+For each allowed $a\bmod M$ in $[0,M)$ every candidate has the unique
+form $p=a+jM$ with $0\le j\le\lfloor(3\cdot10^{12}-1-a)/M\rfloor$.
+It remains to search for $aM^{-1}+j\bmod N$ in the sorted list of
+$b'M^{-1}\bmod N$ for the allowed $b'\bmod N$. The program handles
+wraparound and removes candidates below $10^8$. The inverse used
+is $388618352$, verified by multiplication.
+
+Completing the sign tests through 149 by reciprocity gives
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Candidates passing the prefix conditions & $203{,}038{,}513$\\
+Candidates matching a full surviving assignment & $192{,}134$\\
+Primes among them, $p\equiv1\pmod4$ & $130$\\
+Primes among them, $p\equiv3\pmod4$ & $222$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A base-2 Fermat test rejects composites only. Trial division by primes
+through $2\cdot10^6$ suffices to certify all survivors. For these 352
+primes we also check the prescribed bits by Euler's criterion and search
+directly for the seven required patterns. At this stage the initial, unscaled
+hypotenuse may be as large as $10^6$ and need not be smooth. Each
+candidate is tested with its actual size and signs, including after
+scaling. The largest hypotenuse used was $1{,}654{,}049$.
+Failure to find all seven patterns stops the program with an error.
+No failure occurred. Together with the sign filter this proves the
+proposition.
+\end{proof}
+
+The distinction between the two hypotenuse bounds matters. For example,
+at $p=2{,}871{,}842{,}842{,}801$ all positive integers below 149 are squares.
+The parameters $(75,74)$ have different leg signs and hypotenuse
+$11{,}101$, above the filtering bound.

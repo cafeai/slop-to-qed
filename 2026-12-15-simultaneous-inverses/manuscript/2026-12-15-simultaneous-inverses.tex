@@ -1,0 +1,238 @@
+% Compile twice with pdfLaTeX. The references are self-contained.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,oneside,reqno]{amsart}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[a4paper,textwidth=157mm,textheight=238mm,headheight=15pt,headsep=7mm,centering]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{linkink}{RGB}{22,61,92}
+\usepackage[colorlinks,linkcolor=linkink,citecolor=linkink,urlcolor=linkink,bookmarksnumbered]{hyperref}
+\hypersetup{pdfauthor={cafeai},pdftitle={Simultaneous primitivity of reciprocal sums and differences}}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\rad}{\operatorname{rad}}
+\title[Simultaneous primitivity]{Simultaneous primitivity of reciprocal sums and differences}
+\author[cafeai]{\NoCaseChange{cafeai}}
+\date{December 15, 2026}
+% Move the fixed writing date from the AMS footnote to the byline.
+\makeatletter
+\let\paperdate\@date
+\let\@date\@empty
+\dedicatory{\normalfont\small\paperdate}
+\makeatother
+\thanks{AI-assisted research draft for review. The finite enumeration is part of the proof.}
+\subjclass[2020]{Primary 11T30, Secondary 11A07, 11T24}
+\keywords{primitive element, multiplicative character, reciprocal, primitive root, finite field}
+\begin{document}
+\begin{abstract}
+We determine the finite fields in which a single element $x$ and both $x+x^{-1}$ and $x-x^{-1}$ generate the multiplicative group. The exceptions comprise fourteen odd prime fields, eight proper extensions in odd characteristic and two fields in characteristic two. For the corresponding question in the rings $\Z/p^k\Z$, one integer works at every positive exponent whenever the residue field admits a solution. The method combines a multiplicative character sieve with an exhaustive search indexed by the distinct prime divisors of the group order.
+\end{abstract}
+\maketitle
+
+\section{The two questions}
+
+Call a unit of a finite field or of $\Z/p^k\Z$ \emph{primitive} if it generates the group of units. Cohen, Oliveira e Silva, Sutherland and Trudgian \cite[Corollary 2]{COST} treat primitivity of $x$ and $x+\varepsilon/x$ in a finite field for either fixed sign $\varepsilon$. Sun \cite[Conjecture 4.10]{Sun} asks the two separate questions modulo powers of a prime. We impose both signs on one generator. We use the character-sum approach of \cite{COT,COST,CSR}, adapting the sieve to individual tests on each of three functions.
+
+\begin{theorem}\label{thm:fields}
+Let $q$ be a prime power. There exists $x\in\F_q^\times$ such that
+\begin{equation}\label{eq:values}
+        x,\qquad x+x^{-1},\qquad x-x^{-1}
+\end{equation}
+are all primitive in $\F_q$ if and only if $q$ lies outside the following three sets:
+\begin{align*}
+ \mathcal P&=\{3,5,7,13,17,19,37,41,61,73,181,241,313,433\},\\
+ \mathcal E&=\{9,25,49,81,121,169,289,961\},\\
+ \mathcal C&=\{2,4\}.
+\end{align*}
+\end{theorem}
+
+\begin{corollary}\label{cor:rings}
+For an odd prime $p$, one positive integer $g<p^2$ works simultaneously in \eqref{eq:values} modulo $p^k$ for every $k\ge1$ exactly when $p\notin\mathcal P$. Each successful residue $x$ modulo $p$ has at least $p-3$ such lifts.
+\end{corollary}
+
+For example, at $p=11$ one may take $x=2$. Its inverse is 6, and the two resulting values are 8 and 7. In contrast, at $p=17$ each sign is possible separately but no common witness exists. The finite field of order $p^k$ and the ring of integers modulo $p^k$ lead to different conditions. For instance $q=289$ is included among the field exceptions.
+
+\section{Character estimates and a sieve}
+
+Assume that $q$ is odd. Let $X$ be the set of elements of $\F_q$ at which all three functions $u_1,u_2,u_3$ in \eqref{eq:values} are defined and nonzero. Thus $|X|\ge q-5$.
+
+\begin{lemma}\label{lem:weil}
+For a triple of multiplicative characters $\chi_i$ of $\F_q^\times$, at least one of which is nontrivial,
+\[
+ \left|\sum_{x\in X}\prod_{i=1}^3\chi_i(u_i(x))\right|\le4\sqrt q .
+\]
+\end{lemma}
+\begin{proof}
+Choose a character $\chi$ of order $q-1$ and write the three characters as $\chi^a,\chi^b,\chi^c$. Choose the representatives $A,B,C$ in $\{1,\ldots,q-1\}$ of $a-b-c,b,c$ modulo $q-1$. Extending $\chi$ by zero at zero, the sum equals the complete character sum on the polynomial
+\[
+ T^A(T^2+1)^B(T^2-1)^C .
+\]
+The positive representatives enforce exactly the exclusions defining $X$, even for a trivial character. There are five distinct geometric roots because the characteristic is odd. At least one multiplicity is not divisible by $q-1$, since otherwise $a,b,c$ would all vanish modulo $q-1$. The multiplicative Weil bound \cite[Theorem 5.41]{LN} gives the result.
+\end{proof}
+
+Write the distinct prime factors of $q-1$ in increasing order and repeat each three times to form a list $d_1,\dots,d_s$, where $s=3\omega(q-1)$. For each prime its three occurrences refer to the respective functions $u_1,u_2,u_3$. At test $i$ let $F_i$ be the indicator that the corresponding value $u$ is not a $d_i$th power. Character orthogonality gives
+\begin{equation}\label{eq:factor}
+ F_i=\theta_i\left(1-\frac1{d_i-1}\sum_{\operatorname{ord}\chi=d_i}\chi(u)\right),
+ \qquad\theta_i=1-1/d_i.
+\end{equation}
+
+\begin{proposition}\label{prop:cut}
+For $0\le j\le s$ put
+\[
+ \delta_j=1-\sum_{i>j}\frac1{d_i},\qquad
+ W_j=2^j\left(2+\frac{s-j-1}{\delta_j}\right)\quad(\delta_j>0).
+\]
+Set $W=\min_{\delta_j>0} W_j$. If $q>(4W+1)^2$, then a simultaneous generator exists.
+\end{proposition}
+\begin{proof}
+The desired indicator is $\prod_i F_i$ by cyclicity. For fixed $j$ a pointwise lower bound is
+\[
+ \prod_{i\le j} F_i\left(1-\sum_{i>j}(1-F_i)\right).
+\]
+In the expansion of the parenthesis its constant term equals $\delta_j$. Divide the lower bound by the positive factor $\delta_j\prod_{i\le j}\theta_i$. The result has constant term one and total absolute coefficient sum at most
+\[
+ 2^j\left(1+\frac{\sum_{i>j}\theta_i}{\delta_j}\right)=W_j.
+\]
+Indeed each normalized factor in \eqref{eq:factor} costs two, and each tail test contributes nonconstant mass $\theta_i$. For a given function the selected nonprincipal characters have distinct prime orders, so their product cannot be principal unless none is selected. Hence all nonconstant terms are covered by Lemma~\ref{lem:weil}. Taking a minimizing $j$ and summing over $X$ gives a lower bound for the normalized sum of
+\[
+ q-5-4(W-1)\sqrt q .
+\]
+For $\sqrt q>4W+1$ this is greater than $5\sqrt q-5>0$. In particular the full expansion $j=s$ is always available with $W_s=2^s$.
+\end{proof}
+
+\section{A finite verification indexed by prime supports}\label{sec:search}
+For fixed $r=\omega(q-1)$ the cutoff in Proposition~\ref{prop:cut} cannot increase if a prime factor is replaced by a larger one. Indeed each $\delta_j$ increases weakly, and for $j<s$ the numerator $s-j-1$ is nonnegative. The full expansion is constant.
+
+For $15\le r\le100$, replace the support by the first $r$ primes. The resulting rational cutoff is smaller than their product. These 86 comparisons are performed by \texttt{bounds.py} using fractions. At $r=100$ even $(4\cdot8^r+1)^2$ is smaller than the primorial. Each subsequent prime exceeds 64, while the full-expansion bound grows by a factor less than 64. This treats all $r\ge15$.
+
+For $1\le r\le14$ the programs use an upper bound for $W$. Set $S=10^7$ and replace $\delta_j$ with
+\[
+ \Delta_j=1-S^{-1}\sum_{i>j}\lceil S/d_i\rceil .
+\]
+For each positive $\Delta_j$ take the ceiling of the expression for $W_j$ with this denominator. The minimum $W^*$ remains monotone in the same direction, and $W^*\ge W$. Put $B=(4W^*+1)^2$. By monotonicity the largest $B$ for each $r$ is at the first $r$ primes. Exact evaluation in \texttt{bounds.py} gives
+\[
+ \max_{1\le r\le14} B=48{,}160{,}083{,}133{,}759{,}249<2^{56},
+\]
+attained at $r=14$. All costs are formed using unsigned 128-bit intermediates. Before division the largest scaled numerator is bounded by $2^{42}\cdot42\cdot10^7<2^{71}$, and the minimum cost never exceeds $2^{42}$. Products used in pruning are tested by successive integer divisions before multiplication.
+
+\begin{lemma}\label{lem:traversal}
+The search in \texttt{sieve.hpp} visits each even integer $n\le B$ with $r$ distinct prime divisors exactly once, for its own support-dependent $B$.
+\end{lemma}
+\begin{proof}
+Start with the prime 2. After any chosen prefix of the increasing support, try successive primes as the next entry and complete provisionally with the smallest available primes. If the completed product exceeds the cutoff of that provisional list, the product can only increase and the cutoff can only decrease when this entry or a later one is enlarged. Thus one may stop the loop at the current position. Otherwise recurse until a full support is selected. Starting at the radical, multiply by every combination of further powers of those same primes up to $B$. Unique factorization gives exact coverage. The traversal checks that the prime table is never exhausted.
+\end{proof}
+
+The candidates are $q=n+1$ in this search. The possible overcoverage by one at an endpoint is harmless. No assumption on the density of primes is involved.
+
+\subsection{Prime fields}
+The program \texttt{prime.cpp} first applies strong probable-prime tests with bases $2,3,5,7,11,13$, skipping bases at least $q$. For a prime, successive squaring starting at the odd part of the exponent $q-1$ must either begin at 1 or pass through $-1$ before the first 1. Thus each rejection proves compositeness. Passing these tests is insufficient for acceptance. By Lemma~\ref{lem:traversal}, the support used to generate $q-1$ already supplies the complete list of its distinct prime divisors, including 2. The program searches for a witness $x$ and checks $x^{q-1}=1$ and, for every prime $\ell\mid q-1$ and $e=(q-1)/\ell$,
+\[
+ x^e\ne1,\qquad (x^2+1)^e\ne x^e,\qquad (x^2-1)^e\ne x^e .
+\]
+It also demands $x^2\pm1\ne0$. The first order test implies that $x$ is a unit of order $q-1$ and thus certifies that $q$ is prime. The other tests are precisely the order tests for $x\pm x^{-1}$ after clearing denominators. For $q>10001$ the search stops at 10000. It uses quadratic reciprocity for $x<320$ to prioritize nonsquares $x$ with $x^2+1$ and $x^2-1$ square. These conditions follow because the product of two generators in an odd field is a square. Every witness must still pass the full order tests. In this range a missing witness aborts the computation. For $q\le10001$ it exhausts $2\le x<q$ without the table and checks primality of all unwitnessed candidates by trial division. The value $x=1$ would give zero in the difference. The traversal visits 6,016,787 supports. The prime search certifies 5,547,437 successes and fourteen exceptions. The largest returned witness was $3124$ at $q=28{,}706{,}872{,}734{,}541$.
+
+\subsection{Proper extensions of odd characteristic}
+The second traversal, in \texttt{fields.cpp}, extracts every nonprime odd prime power. The 26,289,477 integer candidates include 2,466 such powers. The sieve of Eratosthenes through $19{,}999{,}999$ supplies the primes. First tabulate $p^k<2^{61}$ for every odd prime $p<2^{21}$ and every $k\ge3$, including the even exponents. This includes every higher power required by the cutoff. Among remaining candidates, an odd square must be 1 modulo 8. An initial square-root estimate is corrected by integer comparisons until $b^2\le q<(b+1)^2$. If $b^2=q$, test $b$ for primality by trial division. Since $b<2^{28}$, the test needs primes at most $2^{14}$. The largest required extension degree is 12.
+
+For each field size $q=p^k$ in this list the program \texttt{witness.cpp} searches for a monic relation $h(T)=T^k-\sum_{i=0}^{k-1}f_i T^i$ over $\F_p$. It tests the residue $x$ of $T$ in $\F_p[T]/(h)$ by the same order conditions as above. The equality $x^{q-1}=1$ and the tests against all prime divisors ensure that the powers of $x$ exhaust all $q-1$ nonzero elements. Thus the quotient is a field. No irreducibility heuristic is needed.
+
+A positive certificate is the integer $\sum_i f_i p^i$. The supplied \texttt{check\_extensions.py} independently checks each certificate with polynomial arithmetic and direct inversion. For $q\le5000$ the search is exhaustive if no witness is found. This suffices because every generator of $\F_q^\times$ generates $\F_q$ as an $\F_p$-algebra and hence has a monic minimal polynomial of degree $k$. The independent check also constructs a field and tests its full generator set in each exceptional case. Larger unwitnessed cases would terminate the program unsuccessfully.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:fields}]
+In odd characteristic, the finite checks described above give exactly $\mathcal P$ for prime fields and $\mathcal E$ for proper extensions. In characteristic two the two signs coincide. The positive cases follow from \cite[Corollary 2(i)]{COST} for every power of two exceeding 4. In $\F_2$ the sum vanishes, and in $\F_4$ the sum of a generator and its inverse is 1.
+\end{proof}
+
+\section{A single integer for all exponents}
+
+\begin{proof}[Proof of Corollary~\ref{cor:rings}]
+Necessity follows by taking $k=1$. For sufficiency take a common generator $x$ modulo $p$ with representative $1\le X<p$. Here $p\ge11$. Each of the three functions $u$ in \eqref{eq:values} has nonzero derivative at $x$, since the only derivative obstructions would require $x^2=1$ or $x^2=-1$. Either would contradict the order $p-1>4$.
+
+For $0\le t<p$, put $g=X+pt$. Evaluating rational functions in the localization of $\Z$ at $p$, one has
+\[
+ u(g)^{p-1}\equiv u(X)^{p-1}
+    +pt(p-1)u(X)^{p-2}u'(X)\pmod {p^2}.
+\]
+Since $u(X)^{p-1}\equiv1\pmod p$, the congruence $u(g)^{p-1}\equiv1\bmod p^2$ excludes exactly one digit $t$ for each function. The remaining $p-3$ or more satisfy $v_p(u(g)^{p-1}-1)=1$ for all three functions.
+
+If $z=1+p^m a$ with $m\ge1$ and $a$ a unit, the linear term in $z^p-1$ has valuation $m+1$. Every term with index $2\le i<p$ has valuation at least $2m+1$, and the last term has valuation $pm\ge m+2$ since $p$ is odd. Iteration gives
+\[
+ v_p\bigl(u(g)^{(p-1)p^j}-1\bigr)=j+1\qquad(j\ge0).
+\] Thus the order of $u(g)$ modulo $p^k$ is divisible by $p-1$ by reduction, divides $(p-1)p^{k-1}$ by the group order, and for $k\ge2$ cannot divide $(p-1)p^{k-2}$. The order equals $(p-1)p^{k-1}$, as required.
+\end{proof}
+
+For any finite set of odd primes outside $\mathcal P$, applying the Chinese remainder theorem to the chosen representatives modulo the prime squares gives a common integer satisfying all the corresponding prime-power conditions. The conditions are imposed separately on each local unit group.
+
+\newpage
+\section{Reproduction}
+
+The following counts are grouped by $r=\omega(q-1)$. The support column counts visited radicals. The integers column counts all resulting candidates $q$, including composites. The last two columns refer only to prime fields for which a witness was found. Here $x_{\max}$ is the largest returned witness within that row.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$r$ & Supports & Integers & Prime successes & $x_{\max}$\\
+\midrule
+1 & 1 & 10 & 1 & 14 \\
+2 & 1,101 & 2,620 & 419 & 112 \\
+3 & 17,786 & 56,602 & 11,203 & 254 \\
+4 & 126,353 & 471,948 & 97,431 & 561 \\
+5 & 492,510 & 2,090,416 & 443,887 & 1,147 \\
+6 & 1,147,672 & 5,186,630 & 1,108,385 & 1,572 \\
+7 & 1,591,604 & 7,230,877 & 1,537,137 & 1,921 \\
+8 & 1,413,795 & 6,376,455 & 1,343,472 & 2,469 \\
+9 & 827,279 & 3,402,214 & 705,824 & 2,941 \\
+10 & 292,740 & 1,113,129 & 228,230 & 2,872 \\
+11 & 87,316 & 309,457 & 61,874 & 3,124 \\
+12 & 16,942 & 45,756 & 8,920 & 2,670 \\
+13 & 1,643 & 3,310 & 646 & 1,850 \\
+14 & 45 & 53 & 8 & 1,512 \\
+\midrule
+Total & 6,016,787 & 26,289,477 & 5,547,437 & 3,124\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The companion file \texttt{primes.csv} records the maxima with their moduli and the sums of the successful primes in each row. In particular the witness $3124$ was used at $28{,}706{,}872{,}734{,}541$. For the proper extensions, \texttt{fields.txt} records exact prime supports and \texttt{extension.csv} gives the 2,458 positive certificates and eight exceptional entries.
+
+The companion directory \texttt{code/} contains the traversal, independent certificate tests and tables. Running \texttt{verify.py} checks rational bounds, small prime fields and extension witnesses. The \verb|--full| option compiles the C++20 programs, runs both traversals and verifies the resulting data. Assertions are mandatory. The prime search uses Montgomery products with radix $2^{64}$ and unsigned 128-bit intermediates. The field search uses coefficient arithmetic modulo $p$ with checked bounds on $p$ and the extension degree.
+
+The results and the implementation are offered for review. We make no claim of historical priority. The character-sum and computational portions are not formally verified.
+
+\begin{thebibliography}{9}
+\bibitem{COST}
+S.~D. Cohen, T.~Oliveira e Silva, N.~Sutherland and T.~Trudgian,
+\emph{Linear combinations of primitive elements of a finite field},
+Finite Fields Appl. \textbf{51} (2018), 388--406.
+\href{https://arxiv.org/abs/1711.06392}{arXiv:1711.06392}.
+
+\bibitem{COT}
+S.~D. Cohen, T.~Oliveira e Silva and T.~Trudgian,
+\emph{On consecutive primitive elements in a finite field},
+\href{https://arxiv.org/abs/1410.6210}{arXiv:1410.6210}.
+
+\bibitem{CSR}
+S.~D. Cohen, H.~Sharma and R.~Sharma,
+\emph{Primitive values of rational functions at primitive elements of a finite field},
+\href{https://arxiv.org/abs/1909.13074}{arXiv:1909.13074}.
+
+\bibitem{LN}
+R.~Lidl and H.~Niederreiter, \emph{Finite Fields}, second ed.,
+Encyclopedia of Mathematics and its Applications, vol.~20, Cambridge University Press, 1996.
+
+\bibitem{Sun}
+Z.-W.~Sun, \emph{New observations on primitive roots modulo primes},
+\href{https://arxiv.org/abs/1405.0290v5}{arXiv:1405.0290v5}.
+\end{thebibliography}
+\end{document}
